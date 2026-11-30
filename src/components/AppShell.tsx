@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { supabase } from "@/lib/supabase/client";
 import { Logo } from "./Logo";
 import { usePremium } from "./Premium";
@@ -136,6 +136,14 @@ function WorkspaceSwitcher() {
   const { workspace, workspaces, select, user, can } = useWorkspace();
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: PointerEvent) => !root.current?.contains(e.target as Node) && setOpen(false);
+    document.addEventListener("pointerdown", close);
+    return () => document.removeEventListener("pointerdown", close);
+  }, [open]);
 
   async function signOut() {
     await supabase().auth.signOut();
@@ -143,7 +151,7 @@ function WorkspaceSwitcher() {
   }
 
   return (
-    <div className="relative">
+    <div ref={root} className="relative" onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>
       {open && (
         <div className="absolute inset-x-0 bottom-full mb-2 rounded-xl border border-line bg-panel p-1.5 shadow-(--shadow-pop)">
           <p className="px-2.5 pt-1.5 pb-1 text-xs text-ink-3">{user.email}</p>
@@ -194,7 +202,11 @@ function WorkspaceSwitcher() {
         aria-expanded={open}
         className="flex w-full items-center gap-2.5 rounded-xl border border-line p-2.5 text-left transition-colors hover:border-ink-3"
       >
-        {workspace.brand.logo ? (
+        {!can.save ? (
+          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-line-soft text-sm font-semibold text-ink-2 uppercase">
+            {user.email?.[0]}
+          </span>
+        ) : workspace.brand.logo ? (
           <img src={workspace.brand.logo} alt="" className="size-8 rounded-md object-contain" />
         ) : (
           <span
