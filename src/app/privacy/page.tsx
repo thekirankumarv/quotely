@@ -20,8 +20,12 @@ export default function PrivacyPage() {
             picture as provided by Google.
           </li>
           <li>
-            <strong>Business content you enter:</strong> letterhead details, logo, signature, bank details, items,
-            clients, quotations and invoices.
+            <strong>Business content you enter (Premium):</strong> letterhead details, logo, signature, bank details,
+            items, clients, quotations and invoices. On the free plan this stays in your browser and is never sent to
+            us.
+          </li>
+          <li>
+            <strong>Premium requests:</strong> the name, phone number and message you send when you ask for Premium.
           </li>
           <li>
             <strong>Share link activity:</strong> how many times a shared document was opened, when it was last opened,

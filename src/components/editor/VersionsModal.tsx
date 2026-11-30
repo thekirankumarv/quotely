@@ -8,14 +8,11 @@ import type { Doc, DocVersion } from "@/lib/types";
 import { Document } from "../doc/Document";
 import { formatDate } from "@/lib/format";
 import { FitSheet } from "../doc/FitSheet";
-import { TRIAL_WATERMARK } from "../TrialLock";
 import { Button, Modal } from "../ui";
-import { useWorkspace } from "../workspace";
 
 export function VersionsModal({ doc, open, onClose }: { doc: Doc; open: boolean; onClose: () => void }) {
   const [versions, setVersions] = useState<DocVersion[] | null>(null);
   const [viewing, setViewing] = useState<DocVersion | null>(null);
-  const { can } = useWorkspace();
 
   useEffect(() => {
     if (!open) return;
@@ -46,13 +43,7 @@ export function VersionsModal({ doc, open, onClose }: { doc: Doc; open: boolean;
             All revisions
           </Button>
           <FitSheet className="desk max-h-[65vh] overflow-auto rounded-xl p-4">
-            <Document
-              kind={doc.kind}
-              number={viewing.number}
-              data={viewing.data}
-              brand={viewing.brand}
-              watermark={can.export ? undefined : TRIAL_WATERMARK}
-            />
+            <Document kind={doc.kind} number={viewing.number} data={viewing.data} brand={viewing.brand} />
           </FitSheet>
         </div>
       ) : versions === null ? (

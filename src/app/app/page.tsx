@@ -1,11 +1,12 @@
 "use client";
 
-import { Copy, FilePlus2, FileText, MoreHorizontal, Receipt, Search, Trash2 } from "lucide-react";
+import { Copy, Crown, FilePlus2, FileText, MoreHorizontal, Receipt, Search, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { formatDate } from "@/lib/format";
+import { usePremium } from "@/components/Premium";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Button, Empty, Input, PageHeader, Segmented, cx, useConfirm } from "@/components/ui";
 import { useWorkspace } from "@/components/workspace";
@@ -17,8 +18,63 @@ import type { DocSummary, DocKind } from "@/lib/types";
 
 type Filter = "all" | DocKind;
 
-export default function DocumentsPage() {
-  const { workspace, refreshTrialLeft } = useWorkspace();
+export default function HomePage() {
+  const { can } = useWorkspace();
+  return can.save ? <DocumentsPage /> : <FreeStart />;
+}
+
+function FreeStart() {
+  const showPremium = usePremium();
+  return (
+    <>
+      <PageHeader
+        title="Make a quotation or invoice"
+        body="Fill it in, check the preview and download the PDF. The free plan doesn’t save anything, so download before you leave."
+      />
+      <div className="grid gap-3 sm:grid-cols-2">
+        <StartCard
+          href="/app/new/quote"
+          icon={<FilePlus2 size={20} />}
+          title="New quotation"
+          body="Letter or plain format, itemised or one total, with an optional bill of materials."
+        />
+        <StartCard
+          href="/app/new/invoice"
+          icon={<Receipt size={20} />}
+          title="New invoice"
+          body="GST tax invoice with CGST and SGST or IGST, due date and bank details."
+        />
+      </div>
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-(--radius-panel) border border-line bg-panel p-5">
+        <div>
+          <p className="flex items-center gap-1.5 font-semibold">
+            <Crown size={16} className="text-blueprint" /> Tired of typing the same things?
+          </p>
+          <p className="mt-1 max-w-xl text-sm text-ink-2">
+            Premium saves your letterhead, clients, items and every document, with numbering, revisions and share links.
+          </p>
+        </div>
+        <Button onClick={showPremium}>See Premium</Button>
+      </div>
+    </>
+  );
+}
+
+function StartCard({ href, icon, title, body }: { href: string; icon: ReactNode; title: string; body: string }) {
+  return (
+    <Link
+      href={href}
+      className="group rounded-(--radius-panel) border border-line bg-panel p-6 transition-colors hover:border-blueprint"
+    >
+      <span className="grid size-10 place-items-center rounded-lg bg-blueprint-wash text-blueprint">{icon}</span>
+      <span className="mt-4 block text-lg font-semibold group-hover:text-blueprint">{title}</span>
+      <span className="mt-1 block text-sm leading-relaxed text-ink-2">{body}</span>
+    </Link>
+  );
+}
+
+function DocumentsPage() {
+  const { workspace } = useWorkspace();
   const router = useRouter();
   const [loaded, setLoaded] = useState<{ workspaceId: string; rows: DocSummary[] } | null>(null);
   const [filter, setFilter] = useState<Filter>("all");
@@ -50,7 +106,6 @@ export default function DocumentsPage() {
     setCreating(kind);
     try {
       const doc = await createDocument(workspace, kind, from);
-      refreshTrialLeft();
       router.push(`/app/d/${doc.id}`);
     } catch (e) {
       toast.error(friendlyError(e, "Could not create the document."));
@@ -68,7 +123,6 @@ export default function DocumentsPage() {
     if (!ok) return;
     try {
       await deleteDocument(doc.id);
-      refreshTrialLeft();
       setDocs((rows) => rows.filter((r) => r.id !== doc.id));
       toast.success(`Deleted ${doc.number}`);
     } catch (e) {

@@ -13,7 +13,7 @@ export function ClientFields({
   client: Party;
   onChange: (client: Party) => void;
   saved: Client[];
-  onSave: () => void;
+  onSave?: () => void;
 }) {
   const set = (patch: Partial<Party>) => onChange({ ...client, ...patch });
   const match = saved.find((c) => c.name.trim().toLowerCase() === client.name.trim().toLowerCase());
@@ -87,7 +87,8 @@ export function ClientFields({
           {(id) => <Input id={id} type="email" value={client.email} onChange={(e) => set({ email: e.target.value })} />}
         </Field>
       </div>
-      {client.name.trim() &&
+      {onSave &&
+        client.name.trim() &&
         (match ? (
           <p className="inline-flex items-center gap-1.5 text-xs text-ink-3">
             <Check size={13} className="text-success" /> In your clients

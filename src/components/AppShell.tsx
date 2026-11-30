@@ -3,8 +3,11 @@
 import {
   Building2,
   ChevronsUpDown,
+  Crown,
+  FilePlus2,
   FileText,
   KeyRound,
+  Lock,
   LogOut,
   Menu,
   Package,
@@ -15,10 +18,10 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { supabase } from "@/lib/supabase/client";
 import { Logo } from "./Logo";
-import { ACCESS_REQUEST_HREF } from "./TrialLock";
+import { usePremium } from "./Premium";
 import { cx } from "./ui";
 import { useWorkspace } from "./workspace";
 
@@ -29,13 +32,28 @@ const NAV = [
   { href: "/app/settings", label: "Letterhead and settings", icon: Settings },
 ];
 
+const FREE_NAV = [{ href: "/app", label: "New document", icon: FilePlus2 }];
+const FREE_PATHS = ["/app", "/app/new/", "/app/password"];
+
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const [open, setOpen] = useState(false);
-  const { profile, trialLeft } = useWorkspace();
-  const nav = profile.role === "admin" ? [...NAV, { href: "/app/admin", label: "Admin", icon: ShieldCheck }] : NAV;
+  const { profile, can } = useWorkspace();
+  const showPremium = usePremium();
+  const nav = !can.save
+    ? FREE_NAV
+    : profile.role === "admin"
+      ? [...NAV, { href: "/app/admin", label: "Admin", icon: ShieldCheck }]
+      : NAV;
+  const allowed = can.save || FREE_PATHS.some((p) => (p.endsWith("/") ? pathname.startsWith(p) : pathname === p));
 
-  if (pathname.startsWith("/app/d/")) return <>{children}</>;
+  useEffect(() => {
+    if (!allowed) router.replace("/app");
+  }, [allowed, router]);
+
+  if (!allowed) return null;
+  if (pathname.startsWith("/app/d/") || pathname.startsWith("/app/new/")) return <>{children}</>;
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[248px_1fr]">
@@ -77,24 +95,37 @@ export function AppShell({ children }: { children: ReactNode }) {
               </Link>
             );
           })}
+          {!can.save &&
+            NAV.slice(1).map(({ href, label, icon: Icon }) => (
+              <button
+                key={href}
+                onClick={showPremium}
+                className="flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-left text-sm font-medium text-ink-3 transition-colors hover:bg-line-soft hover:text-ink"
+              >
+                <Icon size={17} strokeWidth={1.8} />
+                <span className="flex-1">{label}</span>
+                <Lock size={13} />
+              </button>
+            ))}
         </nav>
-        <div className="mt-auto">
+        <div className="mt-auto grid gap-3">
+          {!can.save && (
+            <button
+              onClick={showPremium}
+              className="rounded-xl bg-blueprint-wash p-3 text-left transition-colors hover:bg-blueprint/12"
+            >
+              <span className="flex items-center gap-1.5 text-sm font-semibold text-blueprint">
+                <Crown size={15} /> Get Premium
+              </span>
+              <span className="mt-1 block text-xs leading-relaxed text-ink-2">
+                Save your letterhead, clients, items and every document.
+              </span>
+            </button>
+          )}
           <WorkspaceSwitcher />
         </div>
       </aside>
       <main className="min-w-0 px-4 py-8 sm:px-8 lg:px-12 lg:py-10">
-        {profile.status === "trial" && (
-          <div className="mx-auto mb-6 flex max-w-6xl flex-wrap items-center justify-between gap-3 rounded-(--radius-panel) border border-brass/30 bg-brass-wash px-4 py-3 text-sm">
-            <p className="text-ink-2">
-              <span className="font-semibold text-ink">Trial account.</span>{" "}
-              {trialLeft === 0 ? "You’ve used all trial documents." : `${trialLeft ?? 0} of your trial documents left.`}{" "}
-              PDFs and share links unlock with full access.
-            </p>
-            <a href={ACCESS_REQUEST_HREF} className="font-medium text-blueprint hover:underline">
-              Ask for full access
-            </a>
-          </div>
-        )}
         <div className="mx-auto max-w-6xl">{children}</div>
       </main>
     </div>
@@ -102,7 +133,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 }
 
 function WorkspaceSwitcher() {
-  const { workspace, workspaces, select, user } = useWorkspace();
+  const { workspace, workspaces, select, user, can } = useWorkspace();
   const router = useRouter();
   const [open, setOpen] = useState(false);
 
@@ -116,30 +147,33 @@ function WorkspaceSwitcher() {
       {open && (
         <div className="absolute inset-x-0 bottom-full mb-2 rounded-xl border border-line bg-panel p-1.5 shadow-(--shadow-pop)">
           <p className="px-2.5 pt-1.5 pb-1 text-xs text-ink-3">{user.email}</p>
-          {workspaces.map((w) => (
-            <button
-              key={w.id}
-              onClick={() => {
-                select(w.id);
-                setOpen(false);
-                router.push("/app");
-              }}
-              className={cx(
-                "flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm hover:bg-line-soft",
-                w.id === workspace.id && "font-semibold",
-              )}
+          {can.save &&
+            workspaces.map((w) => (
+              <button
+                key={w.id}
+                onClick={() => {
+                  select(w.id);
+                  setOpen(false);
+                  router.push("/app");
+                }}
+                className={cx(
+                  "flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm hover:bg-line-soft",
+                  w.id === workspace.id && "font-semibold",
+                )}
+              >
+                <span className="size-2.5 shrink-0 rounded-full" style={{ background: w.brand.accent }} />
+                <span className="truncate">{w.brand.name}</span>
+              </button>
+            ))}
+          {can.save && (
+            <Link
+              href="/app/new-company"
+              onClick={() => setOpen(false)}
+              className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-ink-2 hover:bg-line-soft hover:text-ink"
             >
-              <span className="size-2.5 shrink-0 rounded-full" style={{ background: w.brand.accent }} />
-              <span className="truncate">{w.brand.name}</span>
-            </button>
-          ))}
-          <Link
-            href="/app/new-company"
-            onClick={() => setOpen(false)}
-            className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-ink-2 hover:bg-line-soft hover:text-ink"
-          >
-            <Plus size={15} /> Add a company
-          </Link>
+              <Plus size={15} /> Add a company
+            </Link>
+          )}
           <Link
             href="/app/password"
             onClick={() => setOpen(false)}
@@ -171,9 +205,9 @@ function WorkspaceSwitcher() {
           </span>
         )}
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-semibold">{workspace.brand.name}</span>
+          <span className="block truncate text-sm font-semibold">{can.save ? workspace.brand.name : user.email}</span>
           <span className="block truncate text-xs text-ink-3">
-            {workspaces.length > 1 ? `${workspaces.length} companies` : "Workspace"}
+            {!can.save ? "Free plan" : workspaces.length > 1 ? `${workspaces.length} companies` : "Workspace"}
           </span>
         </span>
         <ChevronsUpDown size={15} className="text-ink-3" />

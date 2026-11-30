@@ -12,8 +12,9 @@ export default function TermsPage() {
       <section>
         <h2>The service</h2>
         <p>
-          Quotely lets you create, store, download and share quotations and invoices. It is offered free during early
-          access. We may introduce paid plans later and will tell you before anything you use starts to cost money.
+          Quotely lets you create and download quotations and invoices for free. The free plan does not store your
+          documents or details. Premium accounts, given by us on request, can also store their letterhead, clients,
+          items and documents and share them by link. We will tell you before anything you use starts to cost money.
         </p>
       </section>
       <section>

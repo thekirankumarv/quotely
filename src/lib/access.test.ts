@@ -24,16 +24,15 @@ describe("emailDomain", () => {
 });
 
 describe("permissions", () => {
-  it("lets approved accounts do everything", () => {
-    expect(permissions("approved")).toEqual({ useApp: true, export: true, share: true });
+  it("lets premium accounts save their work", () => {
+    expect(permissions("approved")).toEqual({ useApp: true, save: true });
   });
 
-  it("lets trial accounts build but not export or share", () => {
-    expect(permissions("trial")).toEqual({ useApp: true, export: false, share: false });
+  it("lets free accounts make documents without saving anything", () => {
+    expect(permissions("free")).toEqual({ useApp: true, save: false });
   });
 
-  it("keeps pending and blocked accounts out", () => {
-    expect(permissions("pending").useApp).toBe(false);
-    expect(permissions("blocked")).toEqual({ useApp: false, export: false, share: false });
+  it("keeps blocked accounts out", () => {
+    expect(permissions("blocked")).toEqual({ useApp: false, save: false });
   });
 });

@@ -1,4 +1,5 @@
 import type { Brand, Doc, DocData, DocKind, Letter, Line, Party, Term, WorkspaceSettings } from "./types";
+import { formatDocNumber } from "./numbering";
 
 export const uid = () => crypto.randomUUID();
 
@@ -125,4 +126,27 @@ export function docDataFrom(
   };
   if (kind !== from.kind) return { ...fresh, ...content };
   return { ...fresh, ...content, letter: from.data.letter, terms: from.data.terms, showBank: from.data.showBank };
+}
+
+export function scratchDocument(kind: DocKind, settings: WorkspaceSettings, now = new Date()): Doc {
+  const pattern = kind === "quote" ? settings.quotePattern : settings.invoicePattern;
+  const stamp = now.toISOString();
+  return {
+    id: "scratch",
+    workspace_id: "scratch",
+    kind,
+    number: formatDocNumber(pattern, 1, 1, now),
+    seq: 1,
+    rev: 1,
+    status: "draft",
+    data: newDocData(kind, settings, now),
+    brand: defaultBrand(),
+    share_slug: null,
+    views: 0,
+    last_viewed_at: null,
+    accepted_at: null,
+    accepted_name: null,
+    created_at: stamp,
+    updated_at: stamp,
+  };
 }

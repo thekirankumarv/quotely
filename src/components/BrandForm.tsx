@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { ACCENTS } from "@/lib/defaults";
 import { uploadBrandImage } from "@/lib/data";
+import { imageToWebp } from "@/lib/image";
 import { friendlyError } from "@/lib/errors";
 import type { Brand, DocFont, Layout } from "@/lib/types";
 import { Field, Input, Segmented, Textarea, cx } from "./ui";
@@ -21,18 +22,29 @@ export const FONTS: { value: DocFont; label: string }[] = [
   { value: "newsreader", label: "Newsreader" },
 ];
 
+function blobToDataUrl(blob: Blob) {
+  return new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = () => reject(new Error("Could not read that image."));
+    reader.readAsDataURL(blob);
+  });
+}
+
 export function ImagePicker({
   label,
   kind,
   value,
   onChange,
   hint,
+  local,
 }: {
   label: string;
   kind: "logo" | "signature";
   value: string;
   onChange: (value: string) => void;
   hint: string;
+  local?: boolean;
 }) {
   const input = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
@@ -41,7 +53,7 @@ export function ImagePicker({
     if (!file) return;
     setUploading(true);
     try {
-      onChange(await uploadBrandImage(file, kind));
+      onChange(local ? await blobToDataUrl(await imageToWebp(file)) : await uploadBrandImage(file, kind));
     } catch (e) {
       toast.error(friendlyError(e, "Could not use that image."));
     } finally {
@@ -129,7 +141,9 @@ export function AccentPicker({ value, onChange }: { value: string; onChange: (va
   );
 }
 
-export function BrandIdentityFields({ brand, set }: { brand: Brand; set: (patch: Partial<Brand>) => void }) {
+type BrandFieldsProps = { brand: Brand; set: (patch: Partial<Brand>) => void; local?: boolean };
+
+export function BrandIdentityFields({ brand, set, local }: BrandFieldsProps) {
   return (
     <div className="grid gap-5">
       <Field label="Company name">
@@ -159,6 +173,7 @@ export function BrandIdentityFields({ brand, set }: { brand: Brand; set: (patch:
         value={brand.logo}
         onChange={(logo) => set({ logo })}
         hint="PNG or SVG with a transparent background looks best."
+        local={local}
       />
       <AccentPicker value={brand.accent} onChange={(accent) => set({ accent })} />
     </div>
@@ -197,7 +212,7 @@ export function BrandContactFields({ brand, set }: { brand: Brand; set: (patch: 
   );
 }
 
-export function BrandSignFields({ brand, set }: { brand: Brand; set: (patch: Partial<Brand>) => void }) {
+export function BrandSignFields({ brand, set, local }: BrandFieldsProps) {
   return (
     <div className="grid gap-5">
       <div className="grid gap-5 sm:grid-cols-2">
@@ -221,6 +236,7 @@ export function BrandSignFields({ brand, set }: { brand: Brand; set: (patch: Par
         value={brand.signature}
         onChange={(signature) => set({ signature })}
         hint="Optional. Appears above the signatory name."
+        local={local}
       />
       <Field label="Bank details" hint="Shown on invoices.">
         {(id) => (

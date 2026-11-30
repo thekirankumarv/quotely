@@ -1,5 +1,7 @@
 import {
   BookOpenCheck,
+  Check,
+  Crown,
   Building2,
   FileStack,
   History,
@@ -12,7 +14,8 @@ import {
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { LiveDemo } from "@/components/landing/LiveDemo";
-import { SiteFooter } from "@/components/LegalPage";
+import { CONTACT_EMAIL, SiteFooter } from "@/components/LegalPage";
+import { FREE_FEATURES, PREMIUM_FEATURES } from "@/lib/premium";
 import { Logo } from "@/components/Logo";
 
 const STEPS = [
@@ -112,7 +115,7 @@ export default function Home() {
             >
               Make your first quotation
             </Link>
-            <span className="text-sm text-ink-3">Free. No card needed.</span>
+            <span className="text-sm text-ink-3">Free and unlimited. No card needed.</span>
           </div>
           <p className="mt-12 max-w-md border-l-2 border-brass pl-4 text-sm leading-relaxed text-ink-2">
             Try it on the right. Switch the layout and colour, and the quotation redraws exactly as it will print.
@@ -161,25 +164,58 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="px-5 pb-20 sm:px-8">
-        <div className="mx-auto grid max-w-7xl items-center gap-8 rounded-3xl bg-ink px-8 py-14 text-white sm:px-14 md:grid-cols-[1fr_auto]">
-          <div>
-            <h2 className="text-3xl font-semibold tracking-[-0.025em] sm:text-4xl">Try it free</h2>
-            <p className="mt-3 max-w-xl text-white/70">
-              Sign up and build your first documents on a trial. Ask for full access to download PDFs and send links.
-              Your documents stay yours.
-            </p>
+      <section id="plans" className="px-5 pb-20 sm:px-8">
+        <div className="mx-auto max-w-7xl rounded-3xl bg-ink px-6 py-14 text-white sm:px-14">
+          <h2 className="max-w-2xl text-3xl font-semibold tracking-[-0.025em] sm:text-4xl">
+            Free for every document. Premium remembers everything.
+          </h2>
+          <p className="mt-3 max-w-2xl text-white/70">
+            The free plan makes unlimited quotations and invoices with no watermark, but saves nothing. Premium keeps
+            your letterhead, clients, items and every document, so the next one takes seconds.
+          </p>
+          <div className="mt-10 grid gap-4 md:grid-cols-2">
+            <div className="rounded-2xl border border-white/15 p-6">
+              <p className="text-lg font-semibold">Free</p>
+              <p className="mt-1 text-sm text-white/60">Type everything each time, download the PDF.</p>
+              <PlanList items={FREE_FEATURES} />
+              <Link
+                href="/login"
+                className="mt-6 inline-flex h-11 items-center rounded-(--radius-control) bg-white px-5 font-medium text-ink hover:bg-white/90"
+              >
+                Start free
+              </Link>
+            </div>
+            <div className="rounded-2xl bg-white p-6 text-ink">
+              <p className="flex items-center gap-2 text-lg font-semibold text-blueprint">
+                <Crown size={18} /> Premium
+              </p>
+              <p className="mt-1 text-sm text-ink-2">Set up once. Every document after that is a few clicks.</p>
+              <PlanList items={PREMIUM_FEATURES} />
+              <a
+                href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Quotely Premium")}`}
+                className="mt-6 inline-flex h-11 items-center rounded-(--radius-control) bg-blueprint px-5 font-medium text-white hover:bg-blueprint-deep"
+              >
+                Contact us for Premium
+              </a>
+            </div>
           </div>
-          <Link
-            href="/login"
-            className="inline-flex h-12 items-center justify-self-start rounded-(--radius-control) bg-white px-6 font-medium text-ink hover:bg-white/90"
-          >
-            Create your letterhead
-          </Link>
         </div>
       </section>
 
       <SiteFooter />
     </div>
+  );
+}
+
+function PlanList({ items }: { items: string[] }) {
+  return (
+    <ul className="mt-5 grid gap-2.5 text-[15px]">
+      {items.map((item) => (
+        <li key={item} className="flex gap-2.5">
+          <Check size={17} className="mt-0.5 shrink-0 opacity-70" />
+          {item}
+        </li>
+      ))}
+    </ul>
   );
 }

@@ -16,7 +16,7 @@ type Mode = "signin" | "signup" | "reset";
 
 const HEADINGS: Record<Mode, { title: string; body: string }> = {
   signin: { title: "Welcome back", body: "Sign in to your quotations and invoices." },
-  signup: { title: "Create your account", body: "Free to start. Your letterhead is ready in two minutes." },
+  signup: { title: "Create your account", body: "Free and unlimited. Make your first quotation in a few minutes." },
   reset: { title: "Reset your password", body: "We’ll email you a link to choose a new password." },
 };
 

@@ -37,10 +37,6 @@ export async function getMyProfile(userId: string) {
   return must<Profile>(await supabase().from("profiles").select("*").eq("user_id", userId).single());
 }
 
-export async function getTrialDocumentsLeft() {
-  return must<number | null>(await supabase().rpc("trial_documents_left"));
-}
-
 export async function listWorkspaces() {
   return must<Workspace[]>(await supabase().from("workspaces").select("*").order("created_at"));
 }

@@ -1,6 +1,5 @@
-export type AccountStatus = "pending" | "trial" | "approved" | "blocked";
+export type AccountStatus = "free" | "approved" | "blocked";
 export type AccountRole = "user" | "admin";
-export type SignupMode = "open" | "invite";
 
 export type Profile = {
   user_id: string;
@@ -13,9 +12,8 @@ export type Profile = {
 
 export function permissions(status: AccountStatus) {
   return {
-    useApp: status === "trial" || status === "approved",
-    export: status === "approved",
-    share: status === "approved",
+    useApp: status === "free" || status === "approved",
+    save: status === "approved",
   };
 }
 

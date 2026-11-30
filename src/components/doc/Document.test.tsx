@@ -56,15 +56,4 @@ describe("Document", () => {
     renderDoc({ status: "accepted", acceptedName: "Arvind Rao", acceptedAt: "2026-12-04T10:00:00Z" });
     expect(screen.getByRole("note")).toHaveTextContent("AcceptedArvind Rao04 Dec 2026");
   });
-
-  it("stamps every page with the trial watermark", () => {
-    const { container } = renderDoc({ watermark: "TRIAL — NOT VALID" });
-    expect(container.querySelectorAll("[aria-hidden='true'] span").length).toBe(12);
-    expect(screen.getAllByText("TRIAL — NOT VALID").length).toBe(12);
-  });
-
-  it("has no watermark for approved documents", () => {
-    renderDoc();
-    expect(screen.queryByText("TRIAL — NOT VALID")).not.toBeInTheDocument();
-  });
 });

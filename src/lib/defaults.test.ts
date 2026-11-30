@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { defaultSettings, docDataFrom, isoDate, newDocData, term } from "./defaults";
+import { defaultSettings, docDataFrom, isoDate, newDocData, scratchDocument, term } from "./defaults";
 import { sampleData } from "./sample";
 import type { Doc } from "./types";
 
@@ -61,5 +61,15 @@ describe("docDataFrom", () => {
   it("gives copied lines new ids", () => {
     const data = docDataFrom("quote", settings, quote, today);
     expect(data.lines[0].id).not.toBe(sampleData.lines[0].id);
+  });
+});
+
+describe("scratchDocument", () => {
+  it("builds an unsaved draft with a blank letterhead and a first number", () => {
+    const doc = scratchDocument("invoice", defaultSettings(), new Date(2026, 11, 1));
+    expect(doc).toMatchObject({ id: "scratch", kind: "invoice", number: "INV/1/2026-27", status: "draft", rev: 1 });
+    expect(doc.brand.name).toBe("");
+    expect(doc.data.dueDate).toBe("2026-12-16");
+    expect(doc.share_slug).toBeNull();
   });
 });

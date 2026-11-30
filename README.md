@@ -39,20 +39,20 @@ Every document renders from a single React component, so the editor preview, the
 
 ## Features
 
-|                                 |                                                                                                                                                                                       |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Quotations and tax invoices** | Turn an accepted quotation into an invoice in one click, with invoice defaults (due date, bank details, no letter wording).                                                           |
-| **Three pricing modes**         | Price each line, quote one lump-sum total, or list items with no prices.                                                                                                              |
-| **Indian GST**                  | CGST + SGST or IGST, or "GST extra" as a note. Lakh/crore grouping and amount in words.                                                                                               |
-| **Your numbering**              | Patterns such as `QT/{SEQ}/{FY}` or `HITE/{SEQ}/{REV}/{FY}` with April–March financial years. Continue an existing series from any number.                                            |
-| **Bill of materials**           | Attach a component list with make and quantity as a separate annexure page.                                                                                                           |
-| **Letter wording**              | Salutation, subject, opening and closing lines saved per company, editable per document.                                                                                              |
-| **Terms library**               | Payment, delivery, transport and warranty terms added with one tap and reordered by drag and drop.                                                                                    |
-| **Share links**                 | Unguessable links with view counts, client acceptance, a QR code on the PDF and rich WhatsApp previews. Turn a link off at any time.                                                  |
-| **Multiple companies**          | Separate letterheads, numbering, items and clients for each business under one login.                                                                                                 |
-| **Access control**              | Invite-only or open trials. Trial accounts get watermarked documents with no PDF or sharing; admins approve, block and invite from `/app/admin`. Limits are enforced in the database. |
-| **Usage meters**                | The admin page shows database and storage use against the free plan, with warnings at 70% and 90%.                                                                                    |
-| **Autosave**                    | Every edit saves in the background, including the last keystrokes before you navigate away.                                                                                           |
+|                                 |                                                                                                                                                                          |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Quotations and tax invoices** | Turn an accepted quotation into an invoice in one click, with invoice defaults (due date, bank details, no letter wording).                                              |
+| **Three pricing modes**         | Price each line, quote one lump-sum total, or list items with no prices.                                                                                                 |
+| **Indian GST**                  | CGST + SGST or IGST, or "GST extra" as a note. Lakh/crore grouping and amount in words.                                                                                  |
+| **Your numbering**              | Patterns such as `QT/{SEQ}/{FY}` or `ACME/{SEQ}/{REV}/{FY}` with April–March financial years. Continue an existing series from any number.                               |
+| **Bill of materials**           | Attach a component list with make and quantity as a separate annexure page.                                                                                              |
+| **Letter wording**              | Salutation, subject, opening and closing lines saved per company, editable per document.                                                                                 |
+| **Terms library**               | Payment, delivery, transport and warranty terms added with one tap and reordered by drag and drop.                                                                       |
+| **Share links**                 | Unguessable links with view counts, client acceptance, a QR code on the PDF and rich WhatsApp previews. Turn a link off at any time.                                     |
+| **Multiple companies**          | Separate letterheads, numbering, items and clients for each business under one login.                                                                                    |
+| **Free and Premium**            | Anyone can sign up free: unlimited documents and PDFs, nothing stored. Premium (invited or approved from `/app/admin`) saves everything. Enforced by row-level security. |
+| **Usage meters**                | The admin page shows database and storage use against the free plan, with warnings at 70% and 90%.                                                                       |
+| **Autosave**                    | Every edit saves in the background, including the last keystrokes before you navigate away.                                                                              |
 
 <table>
   <tr>
@@ -121,6 +121,7 @@ cp .env.example .env.local
    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
    SUPABASE_SECRET_KEY=sb_secret_...
    CRON_SECRET=any-long-random-string
+   GMAIL_APP_PASSWORD=optional, emails you when someone asks for Premium
    ```
 
 3. Under **Authentication → URL Configuration**, set the Site URL to your app's address and add `<your-url>/auth/callback` as a redirect URL.
@@ -160,7 +161,7 @@ npm test
 ## Deploying to Vercel
 
 1. Import the repository in Vercel.
-2. Add the three environment variables from `.env.local`.
+2. Add the environment variables from `.env.local`.
 3. Add the Vercel domain to Supabase **Site URL** and **Redirect URLs**.
 4. For email sign-up at scale, connect custom SMTP in Supabase. The built-in sender is rate-limited.
 
@@ -181,7 +182,7 @@ src/
 ├─ lib/                      money, numbering, defaults, data access, formatting (with tests)
 └─ proxy.ts                  session refresh and route guard
 supabase/schema.sql          tables, row-level security, functions
-supabase/migrations/         access control, storage, trial limits
+supabase/migrations/         access control, storage, free and Premium plans
 ```
 
 ## Roadmap

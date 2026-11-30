@@ -4,6 +4,7 @@ import { AccessScreen } from "@/components/AccessScreen";
 import { AppShell } from "@/components/AppShell";
 import { LogoMark } from "@/components/Logo";
 import { Onboarding } from "@/components/Onboarding";
+import { PremiumProvider } from "@/components/Premium";
 import { WorkspaceProvider } from "@/components/workspace";
 
 export default function AppLayout({ children }: LayoutProps<"/app">) {
@@ -19,7 +20,9 @@ export default function AppLayout({ children }: LayoutProps<"/app">) {
       onboarding={(props) => <Onboarding {...props} />}
       restricted={(props) => <AccessScreen {...props} />}
     >
-      <AppShell>{children}</AppShell>
+      <PremiumProvider>
+        <AppShell>{children}</AppShell>
+      </PremiumProvider>
     </WorkspaceProvider>
   );
 }

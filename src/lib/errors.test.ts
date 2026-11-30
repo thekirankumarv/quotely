@@ -3,12 +3,6 @@ import { DISPOSABLE_MESSAGE } from "./access";
 import { friendlyError } from "./errors";
 
 describe("friendlyError", () => {
-  it("explains trial limits raised by the database", () => {
-    expect(friendlyError(new Error("trial_document_limit"))).toMatch(/3 documents/);
-    expect(friendlyError(new Error("trial_company_limit"))).toMatch(/one company/);
-    expect(friendlyError(new Error("share_not_allowed"))).toMatch(/approved/);
-  });
-
   it("explains rejected sign-ups", () => {
     expect(friendlyError(new Error("Database error saving new user"))).toBe(DISPOSABLE_MESSAGE);
   });

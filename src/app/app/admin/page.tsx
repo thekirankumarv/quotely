@@ -1,32 +1,32 @@
 "use client";
 
-import { Ban, Check, MailPlus, RotateCcw, Search, ShieldCheck, Timer, Trash2, X } from "lucide-react";
+import { ArrowDown, Ban, Crown, MailPlus, Phone, RotateCcw, Search, ShieldCheck, Trash2, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Button, Field, Input, PageHeader, Segmented, cx, useConfirm } from "@/components/ui";
+import { Button, Input, PageHeader, Segmented, cx, useConfirm } from "@/components/ui";
 import { useWorkspace } from "@/components/workspace";
-import type { AccountStatus, SignupMode } from "@/lib/access";
+import type { AccountStatus } from "@/lib/access";
 import { formatDate } from "@/lib/format";
 import { FREE_LIMITS, formatBytes, usageLevel } from "@/lib/usage";
 import {
   addBlockedDomain,
+  dismissPremiumRequest,
   getAdminOverview,
   inviteEmail,
   removeBlockedDomain,
   removeInvite,
   setUserStatus,
-  updateAccessSettings,
   type AdminOverview,
   type AdminUser,
+  type PremiumRequestRow,
 } from "./actions";
 
 type Filter = "all" | AccountStatus;
 
-const STATUS_STYLE: Record<AccountStatus, string> = {
-  pending: "bg-brass-wash text-brass",
-  trial: "bg-blueprint-wash text-blueprint",
-  approved: "bg-success-wash text-success",
-  blocked: "bg-danger-wash text-danger",
+const STATUS: Record<AccountStatus, { label: string; style: string }> = {
+  free: { label: "free", style: "bg-line-soft text-ink-2" },
+  approved: { label: "premium", style: "bg-blueprint-wash text-blueprint" },
+  blocked: { label: "blocked", style: "bg-danger-wash text-danger" },
 };
 
 export default function AdminPage() {
@@ -65,7 +65,7 @@ export default function AdminPage() {
     }
   }
 
-  async function changeStatus(user: AdminUser, status: AccountStatus) {
+  async function changeStatus(user: Pick<AdminUser, "user_id" | "email">, status: AccountStatus) {
     if (status === "blocked") {
       const ok = await confirm({
         title: `Block ${user.email}?`,
@@ -75,9 +75,7 @@ export default function AdminPage() {
       });
       if (!ok) return;
     }
-    const verb = { approved: "Approved", trial: "Moved to trial", blocked: "Blocked", pending: "Moved to pending" }[
-      status
-    ];
+    const verb = { approved: "Premium on for", free: "Moved to free:", blocked: "Blocked" }[status];
     await run(() => setUserStatus(user.user_id, status), `${verb} ${user.email}`);
   }
 
@@ -85,10 +83,7 @@ export default function AdminPage() {
 
   return (
     <>
-      <PageHeader
-        title="Admin"
-        body="Who can use Quotely, what they can do, and how much of the free plan is in use."
-      />
+      <PageHeader title="Admin" body="Who has Premium, who asked for it, and how much of the free hosting is in use." />
 
       {data === null ? (
         <div className="h-64 animate-pulse rounded-(--radius-panel) bg-panel" />
@@ -101,17 +96,19 @@ export default function AdminPage() {
             <Stat label="Documents" value={data.usage.documents} />
           </section>
 
-          <div className="grid gap-6 lg:grid-cols-2">
-            <AccessSettings
-              settings={data.settings}
-              onSave={(s) => run(() => updateAccessSettings(s), "Access settings saved")}
-            />
+          <PremiumRequests
+            requests={data.requests}
+            onApprove={(r) => changeStatus(r, "approved")}
+            onDismiss={(r) => run(() => dismissPremiumRequest(r.user_id), `Dismissed ${r.email}`)}
+          />
+
+          <div>
             <Invites
               invites={data.invites}
               onInvite={(email) =>
                 run(async () => {
                   const result = await inviteEmail(email);
-                  if (result === "approved") toast.message(`${email} already had an account and is now approved`);
+                  if (result === "approved") toast.message(`${email} already had an account and now has Premium`);
                 }, `Invited ${email}`)
               }
               onRemove={(email) => run(() => removeInvite(email), `Removed ${email}`)}
@@ -126,9 +123,8 @@ export default function AdminPage() {
                 onChange={setFilter}
                 options={[
                   { value: "all", label: `All ${data.users.length}` },
-                  { value: "pending", label: `Waiting ${counts("pending")}` },
-                  { value: "trial", label: `Trial ${counts("trial")}` },
-                  { value: "approved", label: `Approved ${counts("approved")}` },
+                  { value: "approved", label: `Premium ${counts("approved")}` },
+                  { value: "free", label: `Free ${counts("free")}` },
                   { value: "blocked", label: `Blocked ${counts("blocked")}` },
                 ]}
               />
@@ -207,59 +203,6 @@ function Stat({ label, value }: { label: string; value: number }) {
   );
 }
 
-function AccessSettings({
-  settings,
-  onSave,
-}: {
-  settings: AdminOverview["settings"];
-  onSave: (s: AdminOverview["settings"]) => void;
-}) {
-  const [mode, setMode] = useState<SignupMode>(settings.signup_mode);
-  const [limit, setLimit] = useState(settings.trial_doc_limit);
-  const dirty = mode !== settings.signup_mode || limit !== settings.trial_doc_limit;
-
-  return (
-    <section className="rounded-(--radius-panel) border border-line bg-panel p-5">
-      <h2 className="font-semibold">New sign-ups</h2>
-      <p className="mt-1 text-sm text-ink-2">
-        {mode === "invite"
-          ? "Invite only: new accounts wait for your approval and can’t use the app until then."
-          : "Open trials: new accounts can try Quotely with watermarked documents and no sharing."}
-      </p>
-      <div className="mt-4 flex flex-wrap items-end gap-4">
-        <Segmented<SignupMode>
-          label="Sign-up mode"
-          value={mode}
-          onChange={setMode}
-          options={[
-            { value: "invite", label: "Invite only" },
-            { value: "open", label: "Open trials" },
-          ]}
-        />
-        <Field label="Trial documents" className="w-32">
-          {(id) => (
-            <Input
-              id={id}
-              type="number"
-              min={0}
-              max={100}
-              value={limit}
-              onChange={(e) => setLimit(Number(e.target.value))}
-            />
-          )}
-        </Field>
-        <Button
-          variant="primary"
-          disabled={!dirty}
-          onClick={() => onSave({ signup_mode: mode, trial_doc_limit: limit })}
-        >
-          Save
-        </Button>
-      </div>
-    </section>
-  );
-}
-
 function Invites({
   invites,
   onInvite,
@@ -272,10 +215,12 @@ function Invites({
   const [email, setEmail] = useState("");
   return (
     <section className="rounded-(--radius-panel) border border-line bg-panel p-5">
-      <h2 className="font-semibold">Invite someone</h2>
-      <p className="mt-1 text-sm text-ink-2">They get full access the moment they sign in with this email.</p>
+      <h2 className="font-semibold">Invite someone to Premium</h2>
+      <p className="mt-1 text-sm text-ink-2">
+        They get Premium the moment they sign up with this email. If they already have an account, it switches on now.
+      </p>
       <form
-        className="mt-4 flex gap-2"
+        className="mt-4 flex max-w-lg gap-2"
         onSubmit={(e) => {
           e.preventDefault();
           if (email.trim()) onInvite(email.trim());
@@ -317,6 +262,66 @@ function Invites({
   );
 }
 
+function PremiumRequests({
+  requests,
+  onApprove,
+  onDismiss,
+}: {
+  requests: PremiumRequestRow[];
+  onApprove: (request: PremiumRequestRow) => void;
+  onDismiss: (request: PremiumRequestRow) => void;
+}) {
+  return (
+    <section className="rounded-(--radius-panel) border border-line bg-panel">
+      <div className="border-b border-line-soft p-5">
+        <h2 className="flex items-center gap-2 font-semibold">
+          <Crown size={17} className="text-blueprint" /> Premium requests
+          {requests.length > 0 && (
+            <span className="rounded-full bg-blueprint px-2 text-xs leading-5 text-white">{requests.length}</span>
+          )}
+        </h2>
+        <p className="mt-1 text-sm text-ink-2">Free users who asked for Premium from the app.</p>
+      </div>
+      {requests.length === 0 ? (
+        <p className="px-6 py-8 text-center text-sm text-ink-2">No requests right now.</p>
+      ) : (
+        <ul className="divide-y divide-line-soft">
+          {requests.map((r) => (
+            <li
+              key={r.user_id}
+              className="grid gap-3 px-4 py-3.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:px-5"
+            >
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold">
+                  {r.name ? `${r.name}, ` : ""}
+                  {r.email}
+                </p>
+                {r.message && <p className="mt-0.5 text-sm text-ink-2">{r.message}</p>}
+                <p className="mt-0.5 flex flex-wrap items-center gap-x-3 text-xs text-ink-3">
+                  {r.phone && (
+                    <a href={`tel:${r.phone}`} className="inline-flex items-center gap-1 hover:text-ink">
+                      <Phone size={12} /> {r.phone}
+                    </a>
+                  )}
+                  <span>Asked {formatDate(r.created_at)}</span>
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                <Button size="sm" variant="primary" icon={<Crown size={14} />} onClick={() => onApprove(r)}>
+                  Give Premium
+                </Button>
+                <Button size="sm" variant="ghost" onClick={() => onDismiss(r)}>
+                  Dismiss
+                </Button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
 function UserRow({
   user,
   isMe,
@@ -334,10 +339,10 @@ function UserRow({
           <span
             className={cx(
               "inline-flex h-5 items-center rounded-full px-2 text-[11px] font-medium",
-              STATUS_STYLE[user.status],
+              STATUS[user.status].style,
             )}
           >
-            {user.status === "pending" ? "waiting" : user.status}
+            {STATUS[user.status].label}
           </span>
           {user.role === "admin" && (
             <span className="inline-flex items-center gap-1 text-[11px] font-medium text-ink-2">
@@ -347,26 +352,25 @@ function UserRow({
         </p>
         <p className="mt-0.5 text-xs text-ink-3">
           {user.full_name && `${user.full_name}, `}joined {formatDate(user.created_at)}
-          {user.last_sign_in_at && `, last seen ${formatDate(user.last_sign_in_at)}`}, {user.documents_created}{" "}
-          documents
+          {user.last_sign_in_at && `, last seen ${formatDate(user.last_sign_in_at)}`}
         </p>
       </div>
       {isMe || user.role === "admin" ? (
         <span className="text-xs text-ink-3">{isMe ? "You" : "Admin"}</span>
       ) : (
         <div className="flex flex-wrap gap-1.5">
-          {user.status !== "approved" && user.status !== "blocked" && (
-            <Button size="sm" variant="primary" icon={<Check size={14} />} onClick={() => onChange(user, "approved")}>
-              Approve
+          {user.status === "free" && (
+            <Button size="sm" variant="primary" icon={<Crown size={14} />} onClick={() => onChange(user, "approved")}>
+              Give Premium
             </Button>
           )}
-          {(user.status === "pending" || user.status === "approved") && (
-            <Button size="sm" icon={<Timer size={14} />} onClick={() => onChange(user, "trial")}>
-              Trial
+          {user.status === "approved" && (
+            <Button size="sm" icon={<ArrowDown size={14} />} onClick={() => onChange(user, "free")}>
+              Move to free
             </Button>
           )}
           {user.status === "blocked" ? (
-            <Button size="sm" icon={<RotateCcw size={14} />} onClick={() => onChange(user, "approved")}>
+            <Button size="sm" icon={<RotateCcw size={14} />} onClick={() => onChange(user, "free")}>
               Unblock
             </Button>
           ) : (
