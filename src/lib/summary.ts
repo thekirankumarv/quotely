@@ -1,5 +1,5 @@
 import { computeTotals } from "./money";
-import type { Doc } from "./types";
+import type { DocSummary } from "./types";
 
 export type Summary = {
   openQuotes: number;
@@ -8,7 +8,7 @@ export type Summary = {
   unpaidValue: number;
 };
 
-export function summarize(docs: Doc[]): Summary {
+export function summarize(docs: DocSummary[]): Summary {
   const summary: Summary = { openQuotes: 0, openQuoteValue: 0, unpaidInvoices: 0, unpaidValue: 0 };
   for (const doc of docs) {
     const total = computeTotals(doc.data).total;
@@ -24,7 +24,7 @@ export function summarize(docs: Doc[]): Summary {
   return summary;
 }
 
-export function matchesQuery(doc: Doc, query: string) {
+export function matchesQuery(doc: DocSummary, query: string) {
   const q = query.trim().toLowerCase();
   if (!q) return true;
   return [doc.number, doc.data.client.name, doc.data.client.attn, doc.data.subject].some((v) =>

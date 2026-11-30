@@ -175,7 +175,14 @@ function Editor({
     try {
       await updateDocument(doc.id, { data: doc.data, brand: doc.brand });
       const next = await issueRevision(workspace, doc);
-      setDoc((d) => ({ ...d, rev: next.rev, number: next.number, status: next.status }));
+      setDoc((d) => ({
+        ...d,
+        rev: next.rev,
+        number: next.number,
+        status: next.status,
+        accepted_at: null,
+        accepted_name: null,
+      }));
       toast.success(`Now editing ${next.number}`);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Could not start a revision.");
@@ -242,7 +249,7 @@ function Editor({
           aria-label="Status"
           value={doc.status}
           onChange={(e) => changeStatus(e.target.value as DocStatus)}
-          className="hidden h-9 w-32! sm:block"
+          className="h-9 w-28! sm:w-32!"
         >
           {statuses.map((s) => (
             <option key={s.value} value={s.value}>

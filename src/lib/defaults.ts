@@ -105,7 +105,12 @@ export function newDocData(kind: DocKind, settings: WorkspaceSettings, today = n
   };
 }
 
-export function docDataFrom(kind: DocKind, settings: WorkspaceSettings, from: Doc, today = new Date()): DocData {
+export function docDataFrom(
+  kind: DocKind,
+  settings: WorkspaceSettings,
+  from: Pick<Doc, "kind" | "data">,
+  today = new Date(),
+): DocData {
   const fresh = newDocData(kind, settings, today);
   const content = {
     client: from.data.client,

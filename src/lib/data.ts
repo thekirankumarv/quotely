@@ -2,7 +2,17 @@ import { nanoid } from "nanoid";
 import { docDataFrom, newDocData } from "./defaults";
 import { formatDocNumber } from "./numbering";
 import { supabase } from "./supabase/client";
-import type { Brand, CatalogItem, Client, Doc, DocKind, DocVersion, Workspace, WorkspaceSettings } from "./types";
+import type {
+  Brand,
+  CatalogItem,
+  Client,
+  Doc,
+  DocKind,
+  DocSummary,
+  DocVersion,
+  Workspace,
+  WorkspaceSettings,
+} from "./types";
 
 function must<T>({ data, error }: { data: T | null; error: { message: string } | null }): T {
   if (error) throw new Error(error.message);
@@ -45,11 +55,14 @@ export async function deleteItem(id: string) {
   must(await supabase().from("items").delete().eq("id", id));
 }
 
+const SUMMARY_COLUMNS =
+  "id, workspace_id, kind, number, seq, rev, status, data, share_slug, views, last_viewed_at, accepted_at, accepted_name, created_at, updated_at";
+
 export async function listDocuments(workspaceId: string) {
-  return must<Doc[]>(
+  return must<DocSummary[]>(
     await supabase()
       .from("documents")
-      .select("*")
+      .select(SUMMARY_COLUMNS)
       .eq("workspace_id", workspaceId)
       .order("updated_at", { ascending: false }),
   );
@@ -76,7 +89,7 @@ function patternFor(workspace: Workspace, kind: DocKind) {
   return kind === "quote" ? workspace.settings.quotePattern : workspace.settings.invoicePattern;
 }
 
-export async function createDocument(workspace: Workspace, kind: DocKind, from?: Doc) {
+export async function createDocument(workspace: Workspace, kind: DocKind, from?: Pick<Doc, "kind" | "data">) {
   const seq = await nextSeq(workspace, kind);
   const rev = 1;
   const data = from ? docDataFrom(kind, workspace.settings, from) : newDocData(kind, workspace.settings);
@@ -106,7 +119,12 @@ export async function issueRevision(workspace: Workspace, doc: Doc) {
   const rev = doc.rev + 1;
   const number = formatDocNumber(patternFor(workspace, doc.kind), doc.seq, rev, new Date(doc.created_at));
   return must<Doc>(
-    await supabase().from("documents").update({ rev, number, status: "draft" }).eq("id", doc.id).select().single(),
+    await supabase()
+      .from("documents")
+      .update({ rev, number, status: "draft", accepted_at: null, accepted_name: null })
+      .eq("id", doc.id)
+      .select()
+      .single(),
   );
 }
 

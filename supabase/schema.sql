@@ -98,7 +98,7 @@ begin
   end if;
   insert into public.counters (workspace_id, kind, last)
   values (ws, doc_kind, greatest(start_at, 1))
-  on conflict (workspace_id, kind) do update set last = public.counters.last + 1
+  on conflict (workspace_id, kind) do update set last = greatest(public.counters.last + 1, excluded.last)
   returning last into result;
   return result;
 end;

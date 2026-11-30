@@ -12,21 +12,22 @@ import { useWorkspace } from "@/components/workspace";
 import { createDocument, deleteDocument, listDocuments } from "@/lib/data";
 import { computeTotals, formatMoney } from "@/lib/money";
 import { matchesQuery, summarize } from "@/lib/summary";
-import type { Doc, DocKind } from "@/lib/types";
+import type { DocSummary, DocKind } from "@/lib/types";
 
 type Filter = "all" | DocKind;
 
 export default function DocumentsPage() {
   const { workspace } = useWorkspace();
   const router = useRouter();
-  const [loaded, setLoaded] = useState<{ workspaceId: string; rows: Doc[] } | null>(null);
+  const [loaded, setLoaded] = useState<{ workspaceId: string; rows: DocSummary[] } | null>(null);
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
   const [creating, setCreating] = useState<DocKind | null>(null);
   const [confirm, confirmDialog] = useConfirm();
 
   const docs = loaded?.workspaceId === workspace.id ? loaded.rows : null;
-  const setDocs = (update: (rows: Doc[]) => Doc[]) => setLoaded((l) => (l ? { ...l, rows: update(l.rows) } : l));
+  const setDocs = (update: (rows: DocSummary[]) => DocSummary[]) =>
+    setLoaded((l) => (l ? { ...l, rows: update(l.rows) } : l));
 
   useEffect(() => {
     let active = true;
@@ -44,7 +45,7 @@ export default function DocumentsPage() {
   );
   const summary = useMemo(() => summarize(docs ?? []), [docs]);
 
-  async function create(kind: DocKind, from?: Doc) {
+  async function create(kind: DocKind, from?: DocSummary) {
     setCreating(kind);
     try {
       const doc = await createDocument(workspace, kind, from);
@@ -55,7 +56,7 @@ export default function DocumentsPage() {
     }
   }
 
-  async function remove(doc: Doc) {
+  async function remove(doc: DocSummary) {
     const ok = await confirm({
       title: `Delete ${doc.number}?`,
       body: "The document, its revisions and its share link are removed for good.",
@@ -183,7 +184,7 @@ function DocRow({
   onInvoice,
   onDelete,
 }: {
-  doc: Doc;
+  doc: DocSummary;
   onDuplicate: () => void;
   onInvoice: () => void;
   onDelete: () => void;

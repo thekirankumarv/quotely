@@ -128,6 +128,8 @@ export type Doc = {
   updated_at: string;
 };
 
+export type DocSummary = Omit<Doc, "brand">;
+
 export type DocVersion = {
   id: string;
   document_id: string;

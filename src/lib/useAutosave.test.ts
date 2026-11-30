@@ -34,4 +34,21 @@ describe("useAutosave", () => {
     await act(async () => vi.advanceTimersByTimeAsync(100));
     expect(result.current).toBe("error");
   });
+
+  it("saves unsaved edits when the editor closes", () => {
+    const save = vi.fn().mockResolvedValue(undefined);
+    const { rerender, unmount } = renderHook(({ v }) => useAutosave(v, save, 500), { initialProps: { v: "a" } });
+    rerender({ v: "ab" });
+    unmount();
+    expect(save).toHaveBeenCalledWith("ab");
+  });
+
+  it("does not save again on close when nothing changed", async () => {
+    const save = vi.fn().mockResolvedValue(undefined);
+    const { rerender, unmount } = renderHook(({ v }) => useAutosave(v, save, 100), { initialProps: { v: "a" } });
+    rerender({ v: "b" });
+    await act(async () => vi.advanceTimersByTimeAsync(100));
+    unmount();
+    expect(save).toHaveBeenCalledTimes(1);
+  });
 });
