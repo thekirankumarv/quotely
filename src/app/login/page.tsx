@@ -10,7 +10,13 @@ import { safeNext } from "@/lib/safe-next";
 import { sampleBrand, sampleData } from "@/lib/sample";
 import { supabase } from "@/lib/supabase/client";
 
-type Mode = "signin" | "signup";
+type Mode = "signin" | "signup" | "reset";
+
+const HEADINGS: Record<Mode, { title: string; body: string }> = {
+  signin: { title: "Welcome back", body: "Sign in to your quotations and invoices." },
+  signup: { title: "Create your account", body: "Free to start. Your letterhead is ready in two minutes." },
+  reset: { title: "Reset your password", body: "We’ll email you a link to choose a new password." },
+};
 
 export default function LoginPage() {
   const [mode, setMode] = useState<Mode>("signin");
@@ -42,6 +48,14 @@ export default function LoginPage() {
     setBusy(true);
     setNotice(null);
     const auth = supabase().auth;
+    if (mode === "reset") {
+      const { error } = await auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent("/app/password")}`,
+      });
+      setBusy(false);
+      if (error) return toast.error(error.message);
+      return setNotice(`If ${email} has an account, a reset link is on its way.`);
+    }
     const { data, error } =
       mode === "signin"
         ? await auth.signInWithPassword({ email, password })
@@ -63,24 +77,22 @@ export default function LoginPage() {
           <Logo />
         </Link>
         <div className="my-auto w-full max-w-sm self-center py-12">
-          <h1 className="text-[30px] leading-tight font-semibold tracking-[-0.02em]">
-            {mode === "signin" ? "Welcome back" : "Create your account"}
-          </h1>
-          <p className="mt-2 text-sm text-ink-2">
-            {mode === "signin"
-              ? "Sign in to your quotations and invoices."
-              : "Free to start. Your letterhead is ready in two minutes."}
-          </p>
+          <h1 className="text-[30px] leading-tight font-semibold tracking-[-0.02em]">{HEADINGS[mode].title}</h1>
+          <p className="mt-2 text-sm text-ink-2">{HEADINGS[mode].body}</p>
 
-          <Button onClick={google} disabled={busy} className="mt-8 w-full" icon={<GoogleIcon />}>
-            Continue with Google
-          </Button>
+          {mode !== "reset" && (
+            <>
+              <Button onClick={google} disabled={busy} className="mt-8 w-full" icon={<GoogleIcon />}>
+                Continue with Google
+              </Button>
 
-          <div className="my-6 flex items-center gap-3 text-xs text-ink-3">
-            <span className="h-px flex-1 bg-line" />
-            or with email
-            <span className="h-px flex-1 bg-line" />
-          </div>
+              <div className="my-6 flex items-center gap-3 text-xs text-ink-3">
+                <span className="h-px flex-1 bg-line" />
+                or with email
+                <span className="h-px flex-1 bg-line" />
+              </div>
+            </>
+          )}
 
           <form
             className="grid gap-4"
@@ -101,21 +113,32 @@ export default function LoginPage() {
                 />
               )}
             </Field>
-            <Field label="Password" hint={mode === "signup" ? "At least 8 characters." : undefined}>
-              {(id) => (
-                <Input
-                  id={id}
-                  type="password"
-                  required
-                  minLength={mode === "signup" ? 8 : undefined}
-                  autoComplete={mode === "signin" ? "current-password" : "new-password"}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                />
-              )}
-            </Field>
+            {mode !== "reset" && (
+              <Field label="Password" hint={mode === "signup" ? "At least 8 characters." : undefined}>
+                {(id) => (
+                  <Input
+                    id={id}
+                    type="password"
+                    required
+                    minLength={mode === "signup" ? 8 : undefined}
+                    autoComplete={mode === "signin" ? "current-password" : "new-password"}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                  />
+                )}
+              </Field>
+            )}
+            {mode === "signin" && (
+              <button
+                type="button"
+                onClick={() => setMode("reset")}
+                className="-mt-2 justify-self-end text-xs font-medium text-ink-2 hover:text-blueprint"
+              >
+                Forgot password?
+              </button>
+            )}
             <Button type="submit" variant="primary" disabled={busy} className="mt-1 w-full">
-              {busy ? "Please wait…" : mode === "signin" ? "Sign in" : "Create account"}
+              {busy ? "Please wait…" : { signin: "Sign in", signup: "Create account", reset: "Send reset link" }[mode]}
             </Button>
           </form>
 
@@ -136,9 +159,12 @@ export default function LoginPage() {
           )}
 
           <p className="mt-6 text-sm text-ink-2">
-            {mode === "signin" ? "New to Quotely?" : "Already have an account?"}{" "}
+            {mode === "signin" ? "New to Quotely?" : mode === "signup" ? "Already have an account?" : "Remembered it?"}{" "}
             <button
-              onClick={() => setMode(mode === "signin" ? "signup" : "signin")}
+              onClick={() => {
+                setNotice(null);
+                setMode(mode === "signin" ? "signup" : "signin");
+              }}
               className="font-medium text-blueprint hover:underline"
             >
               {mode === "signin" ? "Create an account" : "Sign in"}

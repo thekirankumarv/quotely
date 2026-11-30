@@ -12,7 +12,7 @@ Set up your letterhead once, pick items from your own catalogue, and send a prin
 ![React](https://img.shields.io/badge/React-19-2446D8?logo=react&logoColor=white)
 ![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20Auth-1D8A58?logo=supabase&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind-v4-0F766E?logo=tailwindcss&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-66%20passing-1D8A58)
+![Tests](https://img.shields.io/badge/tests-68%20passing-1D8A58)
 
 **[getquotely.vercel.app](https://getquotely.vercel.app)**
 

@@ -1,6 +1,17 @@
 "use client";
 
-import { Building2, ChevronsUpDown, FileText, LogOut, Menu, Package, Plus, Settings, Users } from "lucide-react";
+import {
+  Building2,
+  ChevronsUpDown,
+  FileText,
+  KeyRound,
+  LogOut,
+  Menu,
+  Package,
+  Plus,
+  Settings,
+  Users,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
@@ -112,6 +123,13 @@ function WorkspaceSwitcher() {
             className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-ink-2 hover:bg-line-soft hover:text-ink"
           >
             <Plus size={15} /> Add a company
+          </Link>
+          <Link
+            href="/app/password"
+            onClick={() => setOpen(false)}
+            className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-ink-2 hover:bg-line-soft hover:text-ink"
+          >
+            <KeyRound size={15} /> Change password
           </Link>
           <button
             onClick={signOut}

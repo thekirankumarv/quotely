@@ -1,0 +1,41 @@
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const auth = {
+  resetPasswordForEmail: vi.fn().mockResolvedValue({ error: null }),
+  signInWithPassword: vi.fn(),
+  signUp: vi.fn(),
+  signInWithOAuth: vi.fn(),
+};
+
+vi.mock("@/lib/supabase/client", () => ({ supabase: () => ({ auth }) }));
+
+const { default: LoginPage } = await import("./page");
+
+describe("LoginPage password reset", () => {
+  beforeEach(() => auth.resetPasswordForEmail.mockClear());
+
+  it("emails a reset link that returns to the new-password page", async () => {
+    render(<LoginPage />);
+    fireEvent.click(screen.getByRole("button", { name: "Forgot password?" }));
+
+    expect(screen.getByRole("heading", { name: "Reset your password" })).toBeInTheDocument();
+    expect(screen.queryByLabelText("Password")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Continue with Google/ })).not.toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "owner@example.com" } });
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Send reset link" })));
+
+    expect(auth.resetPasswordForEmail).toHaveBeenCalledWith("owner@example.com", {
+      redirectTo: `${window.location.origin}/auth/callback?next=%2Fapp%2Fpassword`,
+    });
+    expect(screen.getByText("If owner@example.com has an account, a reset link is on its way.")).toBeInTheDocument();
+  });
+
+  it("goes back to sign in", () => {
+    render(<LoginPage />);
+    fireEvent.click(screen.getByRole("button", { name: "Forgot password?" }));
+    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    expect(screen.getByRole("heading", { name: "Welcome back" })).toBeInTheDocument();
+  });
+});
