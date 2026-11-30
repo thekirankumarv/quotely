@@ -1,7 +1,7 @@
 "use client";
 
-import { notFound, useParams } from "next/navigation";
-import { useState } from "react";
+import { notFound, useParams, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { Editor } from "@/components/editor/Editor";
 import { useWorkspace } from "@/components/workspace";
 import { scratchDocument } from "@/lib/defaults";
@@ -11,7 +11,15 @@ const KINDS: DocKind[] = ["quote", "invoice"];
 
 export default function NewDocumentPage() {
   const { kind } = useParams<{ kind: string }>();
+  const { can } = useWorkspace();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (can.save) router.replace("/app");
+  }, [can.save, router]);
+
   if (!KINDS.includes(kind as DocKind)) notFound();
+  if (can.save) return null;
   return <ScratchEditor key={kind} kind={kind as DocKind} />;
 }
 
