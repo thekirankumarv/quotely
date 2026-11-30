@@ -1,4 +1,4 @@
-import type { Brand, DocData, DocKind, Letter, Line, Party, Term, WorkspaceSettings } from "./types";
+import type { Brand, Doc, DocData, DocKind, Letter, Line, Party, Term, WorkspaceSettings } from "./types";
 
 export const uid = () => crypto.randomUUID();
 
@@ -79,9 +79,10 @@ export const emptyLine = (): Line => ({
   rate: 0,
 });
 
-const isoDate = (d: Date) => d.toISOString().slice(0, 10);
+export const isoDate = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
-const addDays = (d: Date, days: number) => new Date(d.getTime() + days * 86_400_000);
+const addDays = (d: Date, days: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + days);
 
 export function newDocData(kind: DocKind, settings: WorkspaceSettings, today = new Date()): DocData {
   const isQuote = kind === "quote";
@@ -102,4 +103,21 @@ export function newDocData(kind: DocKind, settings: WorkspaceSettings, today = n
     annexure: { enabled: false, title: "Bill of materials", lines: [] },
     showBank: !isQuote,
   };
+}
+
+export function docDataFrom(kind: DocKind, settings: WorkspaceSettings, from: Doc, today = new Date()): DocData {
+  const fresh = newDocData(kind, settings, today);
+  const content = {
+    client: from.data.client,
+    subject: from.data.subject,
+    pricing: from.data.pricing,
+    lines: from.data.lines.map((l) => ({ ...l, id: uid() })),
+    lumpsum: from.data.lumpsum,
+    taxRate: from.data.taxRate,
+    taxMode: from.data.taxMode,
+    notes: from.data.notes,
+    annexure: { ...from.data.annexure, lines: from.data.annexure.lines.map((l) => ({ ...l, id: uid() })) },
+  };
+  if (kind !== from.kind) return { ...fresh, ...content };
+  return { ...fresh, ...content, letter: from.data.letter, terms: from.data.terms, showBank: from.data.showBank };
 }

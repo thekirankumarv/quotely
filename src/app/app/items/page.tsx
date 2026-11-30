@@ -3,7 +3,7 @@
 import { Package, Plus, Search, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Button, Empty, Field, Input, Modal, PageHeader, Textarea } from "@/components/ui";
+import { Button, Empty, Field, Input, Modal, PageHeader, Textarea, useConfirm } from "@/components/ui";
 import { useWorkspace } from "@/components/workspace";
 import { deleteItem, listItems, saveItem } from "@/lib/data";
 import { formatMoney } from "@/lib/money";
@@ -18,6 +18,7 @@ export default function ItemsPage() {
   const [items, setItems] = useState<CatalogItem[] | null>(null);
   const [query, setQuery] = useState("");
   const [draft, setDraft] = useState<Draft | null>(null);
+  const [confirm, confirmDialog] = useConfirm();
 
   useEffect(() => {
     listItems(workspace.id)
@@ -31,7 +32,13 @@ export default function ItemsPage() {
   }, [items, query]);
 
   async function remove(item: CatalogItem) {
-    if (!confirm(`Delete “${item.name}” from your items?`)) return;
+    const ok = await confirm({
+      title: `Delete ${item.name}?`,
+      body: "It disappears from the item picker. Documents that already use it stay as they are.",
+      action: "Delete",
+      destructive: true,
+    });
+    if (!ok) return;
     try {
       await deleteItem(item.id);
       setItems((rows) => rows?.filter((r) => r.id !== item.id) ?? null);
@@ -136,6 +143,7 @@ export default function ItemsPage() {
           setDraft(null);
         }}
       />
+      {confirmDialog}
     </>
   );
 }

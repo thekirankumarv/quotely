@@ -6,8 +6,8 @@ import { toast } from "sonner";
 import { revokeShareSlug } from "@/lib/data";
 import { computeTotals, formatMoney } from "@/lib/money";
 import type { Doc } from "@/lib/types";
-import { docTitle, formatDate } from "../doc/Document";
-import { Button, Modal } from "../ui";
+import { docTitle, formatDate } from "@/lib/format";
+import { Button, Modal, useConfirm } from "../ui";
 
 export function shareUrl(slug: string) {
   return `${window.location.origin}/s/${slug}`;
@@ -31,6 +31,7 @@ export function ShareModal({
   onChange: (doc: Doc) => void;
 }) {
   const [copied, setCopied] = useState(false);
+  const [confirm, confirmDialog] = useConfirm();
   const url = doc.share_slug ? shareUrl(doc.share_slug) : "";
   const message = url ? shareMessage(doc, url) : "";
 
@@ -41,7 +42,13 @@ export function ShareModal({
   }
 
   async function revoke() {
-    if (!confirm("Turn off this link? Anyone who has it will no longer be able to open the document.")) return;
+    const ok = await confirm({
+      title: "Turn off this link?",
+      body: "Anyone who has it will no longer be able to open the document. You can create a new link later.",
+      action: "Turn off link",
+      destructive: true,
+    });
+    if (!ok) return;
     try {
       onChange(await revokeShareSlug(doc.id));
       onClose();
@@ -98,6 +105,7 @@ export function ShareModal({
           </div>
         </div>
       )}
+      {confirmDialog}
     </Modal>
   );
 }

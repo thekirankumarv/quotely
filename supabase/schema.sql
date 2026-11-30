@@ -142,3 +142,7 @@ language sql security definer set search_path = '' as $$
 $$;
 
 revoke execute on function public.record_view(text) from public, anon, authenticated;
+grant execute on function public.record_view(text) to service_role;
+
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant all on all tables in schema public to service_role;

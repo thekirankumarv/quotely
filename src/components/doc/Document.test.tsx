@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { sampleBrand, sampleData } from "@/lib/sample";
-import { Document, formatDate } from "./Document";
+import { Document } from "./Document";
 
 const renderDoc = (overrides: Partial<Parameters<typeof Document>[0]> = {}) =>
   render(<Document kind="quote" number="QT/12/2026-27" data={sampleData} brand={sampleBrand} {...overrides} />);
@@ -55,10 +55,5 @@ describe("Document", () => {
     unmount();
     renderDoc({ status: "accepted", acceptedName: "Arvind Rao", acceptedAt: "2026-12-04T10:00:00Z" });
     expect(screen.getByRole("note")).toHaveTextContent("AcceptedArvind Rao04 Dec 2026");
-  });
-
-  it("formats ISO dates without timezone drift", () => {
-    expect(formatDate("2026-04-01")).toBe("01 Apr 2026");
-    expect(formatDate("")).toBe("");
   });
 });

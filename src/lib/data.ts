@@ -1,5 +1,5 @@
 import { nanoid } from "nanoid";
-import { newDocData } from "./defaults";
+import { docDataFrom, newDocData } from "./defaults";
 import { formatDocNumber } from "./numbering";
 import { supabase } from "./supabase/client";
 import type { Brand, CatalogItem, Client, Doc, DocKind, DocVersion, Workspace, WorkspaceSettings } from "./types";
@@ -79,14 +79,7 @@ function patternFor(workspace: Workspace, kind: DocKind) {
 export async function createDocument(workspace: Workspace, kind: DocKind, from?: Doc) {
   const seq = await nextSeq(workspace, kind);
   const rev = 1;
-  const data = from
-    ? {
-        ...from.data,
-        date: new Date().toISOString().slice(0, 10),
-        letter: { ...from.data.letter, enabled: kind === "quote" && from.data.letter.enabled },
-      }
-    : newDocData(kind, workspace.settings);
-  if (from && kind === "invoice") data.showBank = true;
+  const data = from ? docDataFrom(kind, workspace.settings, from) : newDocData(kind, workspace.settings);
   return must<Doc>(
     await supabase()
       .from("documents")

@@ -5,7 +5,8 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { listVersions } from "@/lib/data";
 import type { Doc, DocVersion } from "@/lib/types";
-import { Document, formatDate } from "../doc/Document";
+import { Document } from "../doc/Document";
+import { formatDate } from "@/lib/format";
 import { FitSheet } from "../doc/FitSheet";
 import { Button, Modal } from "../ui";
 

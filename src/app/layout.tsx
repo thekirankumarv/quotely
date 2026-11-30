@@ -26,6 +26,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${ui.variable} ${plex.variable} ${manrope.variable} ${newsreader.variable} h-full antialiased`}
     >
       <body className="min-h-full">

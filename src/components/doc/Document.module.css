@@ -311,12 +311,18 @@
   font-weight: 600;
 }
 
-.signoff {
-  align-self: flex-end;
-  min-width: 60mm;
+.closing {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 8mm;
   margin-top: 2mm;
-  text-align: right;
   break-inside: avoid;
+}
+
+.signoff {
+  min-width: 60mm;
+  text-align: right;
 }
 
 .for {
@@ -371,10 +377,8 @@
 }
 
 .stamp {
-  position: absolute;
-  top: 62mm;
-  right: 18mm;
   display: grid;
+  margin: 0 0 4mm 4mm;
   justify-items: center;
   padding: 2mm 5mm;
   font-size: 8pt;

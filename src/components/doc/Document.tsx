@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { docTitle, formatDate } from "@/lib/format";
 import { amountInWords, computeTotals, formatMoney, lineAmount } from "@/lib/money";
 import type { Brand, DocData, DocKind, DocStatus, Line } from "@/lib/types";
 import styles from "./Document.module.css";
@@ -20,16 +21,6 @@ const FONT_VARS: Record<Brand["font"], string> = {
   newsreader: "var(--font-newsreader)",
 };
 
-export function formatDate(iso: string) {
-  if (!iso) return "";
-  const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
-}
-
-export function docTitle(kind: DocKind) {
-  return kind === "quote" ? "Quotation" : "Tax Invoice";
-}
-
 export function Document(props: DocumentProps) {
   const { brand, data } = props;
   const style = {
@@ -45,7 +36,6 @@ export function Document(props: DocumentProps) {
         <TitleBlock {...props} />
         <Body {...props} />
         <Footer brand={brand} qr={props.qr} />
-        {props.status === "accepted" && <AcceptedStamp name={props.acceptedName} at={props.acceptedAt} />}
       </section>
       {data.annexure.enabled && annexureLines.length > 0 && (
         <section className={`${styles.sheet} ${styles.annexure}`} aria-label={data.annexure.title}>
@@ -117,7 +107,7 @@ function TitleBlock({ kind, number, data }: DocumentProps) {
   );
 }
 
-function Body({ kind, data, brand }: DocumentProps) {
+function Body({ kind, data, brand, status, acceptedName, acceptedAt }: DocumentProps) {
   const totals = computeTotals(data);
   const { client, letter } = data;
   const lines = data.lines.filter((l) => l.name.trim() || l.rate);
@@ -209,16 +199,19 @@ function Body({ kind, data, brand }: DocumentProps) {
 
       {letter.enabled && letter.closing && <p className={styles.paragraph}>{letter.closing}</p>}
 
-      <div className={styles.signoff}>
-        {letter.enabled && letter.signoff && <p>{letter.signoff}</p>}
-        <p className={styles.for}>For {brand.name || "Your company"}</p>
-        {brand.signature ? (
-          <img className={styles.signature} src={brand.signature} alt="" />
-        ) : (
-          <div className={styles.signSpace} />
-        )}
-        {brand.signatory && <p className={styles.signatory}>{brand.signatory}</p>}
-        {brand.designation && <p className={styles.muted}>{brand.designation}</p>}
+      <div className={styles.closing}>
+        {status === "accepted" ? <AcceptedStamp name={acceptedName} at={acceptedAt} /> : <span />}
+        <div className={styles.signoff}>
+          {letter.enabled && letter.signoff && <p>{letter.signoff}</p>}
+          <p className={styles.for}>For {brand.name || "Your company"}</p>
+          {brand.signature ? (
+            <img className={styles.signature} src={brand.signature} alt="" />
+          ) : (
+            <div className={styles.signSpace} />
+          )}
+          {brand.signatory && <p className={styles.signatory}>{brand.signatory}</p>}
+          {brand.designation && <p className={styles.muted}>{brand.designation}</p>}
+        </div>
       </div>
     </div>
   );

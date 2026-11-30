@@ -3,9 +3,11 @@
 import { X } from "lucide-react";
 import {
   forwardRef,
+  useCallback,
   useEffect,
   useId,
   useRef,
+  useState,
   type ButtonHTMLAttributes,
   type InputHTMLAttributes,
   type ReactNode,
@@ -15,13 +17,14 @@ import {
 
 const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(" ");
 
-type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
+type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "destructive";
 
 const buttonVariants: Record<ButtonVariant, string> = {
   primary: "bg-blueprint text-white hover:bg-blueprint-deep shadow-[inset_0_1px_0_rgb(255_255_255/0.18)]",
   secondary: "bg-panel text-ink border border-line hover:border-ink-3",
   ghost: "text-ink-2 hover:bg-line-soft hover:text-ink",
   danger: "text-danger hover:bg-danger-wash",
+  destructive: "bg-danger text-white hover:bg-danger/90",
 };
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -145,16 +148,25 @@ export function Switch({
   checked,
   onChange,
   label,
+  hideLabel,
 }: {
   checked: boolean;
   onChange: (checked: boolean) => void;
   label: string;
+  hideLabel?: boolean;
 }) {
   return (
-    <label className="inline-flex cursor-pointer items-center gap-2.5 text-sm text-ink-2 select-none">
-      <input type="checkbox" className="peer sr-only" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+    <label className="relative inline-flex cursor-pointer items-center gap-2.5 text-sm text-ink-2 select-none">
+      <input
+        type="checkbox"
+        role="switch"
+        aria-label={hideLabel ? label : undefined}
+        className="peer sr-only"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+      />
       <span className="relative h-5 w-9 rounded-full bg-line transition-colors peer-checked:bg-blueprint peer-focus-visible:ring-2 peer-focus-visible:ring-blueprint peer-focus-visible:ring-offset-2 after:absolute after:top-0.5 after:left-0.5 after:size-4 after:rounded-full after:bg-white after:shadow-sm after:transition-transform peer-checked:after:translate-x-4" />
-      {label}
+      {!hideLabel && label}
     </label>
   );
 }
@@ -238,6 +250,38 @@ export function PageHeader({ title, body, actions }: { title: string; body?: str
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>
   );
+}
+
+type ConfirmOptions = { title: string; body: string; action: string; destructive?: boolean };
+
+export function useConfirm() {
+  const [request, setRequest] = useState<(ConfirmOptions & { resolve: (ok: boolean) => void }) | null>(null);
+
+  const confirm = useCallback(
+    (options: ConfirmOptions) => new Promise<boolean>((resolve) => setRequest({ ...options, resolve })),
+    [],
+  );
+
+  function settle(ok: boolean) {
+    request?.resolve(ok);
+    setRequest(null);
+  }
+
+  const dialog = (
+    <Modal open={request !== null} onClose={() => settle(false)} title={request?.title ?? ""}>
+      <p className="text-sm leading-relaxed text-ink-2">{request?.body}</p>
+      <div className="mt-6 flex justify-end gap-2">
+        <Button variant="ghost" onClick={() => settle(false)}>
+          Cancel
+        </Button>
+        <Button variant={request?.destructive ? "destructive" : "primary"} onClick={() => settle(true)} autoFocus>
+          {request?.action}
+        </Button>
+      </div>
+    </Modal>
+  );
+
+  return [confirm, dialog] as const;
 }
 
 export { cx };

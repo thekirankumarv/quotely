@@ -3,7 +3,7 @@
 import { Plus, Search, Trash2, Users } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Button, Empty, Field, Input, Modal, PageHeader, Textarea } from "@/components/ui";
+import { Button, Empty, Field, Input, Modal, PageHeader, Textarea, useConfirm } from "@/components/ui";
 import { useWorkspace } from "@/components/workspace";
 import { deleteClient, listClients, saveClient } from "@/lib/data";
 import { emptyParty } from "@/lib/defaults";
@@ -16,6 +16,7 @@ export default function ClientsPage() {
   const [clients, setClients] = useState<Client[] | null>(null);
   const [query, setQuery] = useState("");
   const [draft, setDraft] = useState<Draft | null>(null);
+  const [confirm, confirmDialog] = useConfirm();
 
   useEffect(() => {
     listClients(workspace.id)
@@ -29,7 +30,13 @@ export default function ClientsPage() {
   }, [clients, query]);
 
   async function remove(client: Client) {
-    if (!confirm(`Delete ${client.name}? Documents already made for them stay as they are.`)) return;
+    const ok = await confirm({
+      title: `Delete ${client.name}?`,
+      body: "Documents already made for them stay as they are.",
+      action: "Delete",
+      destructive: true,
+    });
+    if (!ok) return;
     try {
       await deleteClient(client.id);
       setClients((rows) => rows?.filter((r) => r.id !== client.id) ?? null);
@@ -117,6 +124,7 @@ export default function ClientsPage() {
           setDraft(null);
         }}
       />
+      {confirmDialog}
     </>
   );
 }

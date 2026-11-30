@@ -18,7 +18,8 @@ import QRCode from "qrcode";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { AccentPicker, FONTS, LAYOUTS } from "@/components/BrandForm";
-import { Document, docTitle } from "@/components/doc/Document";
+import { Document } from "@/components/doc/Document";
+import { docTitle } from "@/lib/format";
 import { FitSheet } from "@/components/doc/FitSheet";
 import { ClientFields } from "@/components/editor/ClientFields";
 import { LineItems } from "@/components/editor/LineItems";
@@ -26,7 +27,7 @@ import { Panel } from "@/components/editor/Panel";
 import { ShareModal, shareUrl } from "@/components/editor/ShareModal";
 import { TermsEditor } from "@/components/editor/TermsEditor";
 import { VersionsModal } from "@/components/editor/VersionsModal";
-import { Button, Field, Input, Segmented, Select, Switch, Textarea, cx } from "@/components/ui";
+import { Button, Field, Input, Segmented, Select, Switch, Textarea, cx, useConfirm } from "@/components/ui";
 import { useWorkspace } from "@/components/workspace";
 import {
   ensureShareSlug,
@@ -107,14 +108,12 @@ function Editor({
   const [view, setView] = useState<"edit" | "preview">("edit");
   const [sharing, setSharing] = useState(false);
   const [history, setHistory] = useState(false);
+  const [confirm, confirmDialog] = useConfirm();
   const [qrCode, setQrCode] = useState<{ slug: string; url: string } | null>(null);
   const { data, brand } = doc;
   const isQuote = doc.kind === "quote";
 
-  const content = useMemo(
-    () => ({ data: doc.data, brand: doc.brand, status: doc.status }),
-    [doc.data, doc.brand, doc.status],
-  );
+  const content = useMemo(() => ({ data: doc.data, brand: doc.brand }), [doc.data, doc.brand]);
   const saveState = useAutosave(
     content,
     useCallback(
@@ -145,6 +144,17 @@ function Editor({
     window.document.title = previous;
   }
 
+  async function changeStatus(status: DocStatus) {
+    const previous = doc.status;
+    setDoc((d) => ({ ...d, status }));
+    try {
+      await updateDocument(doc.id, { status });
+    } catch (e) {
+      setDoc((d) => ({ ...d, status: previous }));
+      toast.error(e instanceof Error ? e.message : "Could not change the status.");
+    }
+  }
+
   async function share() {
     try {
       const next = await ensureShareSlug(doc);
@@ -156,7 +166,12 @@ function Editor({
   }
 
   async function revise() {
-    if (!confirm(`Keep a copy of ${doc.number} and start revision ${doc.rev + 1}?`)) return;
+    const ok = await confirm({
+      title: `Start revision ${doc.rev + 1}?`,
+      body: `A copy of ${doc.number} is kept under Revisions. The share link will show the new revision.`,
+      action: "Start revision",
+    });
+    if (!ok) return;
     try {
       await updateDocument(doc.id, { data: doc.data, brand: doc.brand });
       const next = await issueRevision(workspace, doc);
@@ -226,8 +241,8 @@ function Editor({
         <Select
           aria-label="Status"
           value={doc.status}
-          onChange={(e) => setDoc((d) => ({ ...d, status: e.target.value as DocStatus }))}
-          className="hidden h-9 w-32 sm:block"
+          onChange={(e) => changeStatus(e.target.value as DocStatus)}
+          className="hidden h-9 w-32! sm:block"
         >
           {statuses.map((s) => (
             <option key={s.value} value={s.value}>
@@ -427,12 +442,14 @@ function Editor({
             </Panel>
 
             <Panel
+              key={`bom-${data.annexure.enabled}`}
               title="Bill of materials"
               summary={data.annexure.enabled ? `${data.annexure.lines.length} lines on a separate page` : "Off"}
               defaultOpen={data.annexure.enabled}
               aside={
                 <Switch
-                  label=""
+                  label="Include bill of materials"
+                  hideLabel
                   checked={data.annexure.enabled}
                   onChange={(enabled) =>
                     set({
@@ -479,7 +496,8 @@ function Editor({
               defaultOpen={false}
               aside={
                 <Switch
-                  label=""
+                  label="Write as a letter"
+                  hideLabel
                   checked={data.letter.enabled}
                   onChange={(enabled) => set({ letter: { ...data.letter, enabled } })}
                 />
@@ -615,6 +633,7 @@ function Editor({
         onChange={(next) => setDoc((d) => ({ ...d, share_slug: next.share_slug }))}
       />
       <VersionsModal doc={doc} open={history} onClose={() => setHistory(false)} />
+      {confirmDialog}
     </div>
   );
 }

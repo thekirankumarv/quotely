@@ -5,9 +5,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { toast } from "sonner";
-import { formatDate } from "@/components/doc/Document";
+import { formatDate } from "@/lib/format";
 import { StatusBadge } from "@/components/StatusBadge";
-import { Button, Empty, Input, PageHeader, Segmented, cx } from "@/components/ui";
+import { Button, Empty, Input, PageHeader, Segmented, cx, useConfirm } from "@/components/ui";
 import { useWorkspace } from "@/components/workspace";
 import { createDocument, deleteDocument, listDocuments } from "@/lib/data";
 import { computeTotals, formatMoney } from "@/lib/money";
@@ -23,6 +23,7 @@ export default function DocumentsPage() {
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
   const [creating, setCreating] = useState<DocKind | null>(null);
+  const [confirm, confirmDialog] = useConfirm();
 
   const docs = loaded?.workspaceId === workspace.id ? loaded.rows : null;
   const setDocs = (update: (rows: Doc[]) => Doc[]) => setLoaded((l) => (l ? { ...l, rows: update(l.rows) } : l));
@@ -55,7 +56,13 @@ export default function DocumentsPage() {
   }
 
   async function remove(doc: Doc) {
-    if (!confirm(`Delete ${doc.number}? This can’t be undone.`)) return;
+    const ok = await confirm({
+      title: `Delete ${doc.number}?`,
+      body: "The document, its revisions and its share link are removed for good.",
+      action: "Delete",
+      destructive: true,
+    });
+    if (!ok) return;
     try {
       await deleteDocument(doc.id);
       setDocs((rows) => rows.filter((r) => r.id !== doc.id));
@@ -146,7 +153,7 @@ export default function DocumentsPage() {
             </div>
           </div>
 
-          <div className="overflow-hidden rounded-(--radius-panel) border border-line bg-panel">
+          <div className="rounded-(--radius-panel) border border-line bg-panel">
             {visible.length === 0 ? (
               <p className="px-6 py-12 text-center text-sm text-ink-2">Nothing matches “{query}”.</p>
             ) : (
@@ -165,6 +172,7 @@ export default function DocumentsPage() {
           </div>
         </>
       )}
+      {confirmDialog}
     </>
   );
 }
@@ -184,7 +192,7 @@ function DocRow({
   const total = computeTotals(doc.data).total;
 
   return (
-    <li className="group relative grid grid-cols-[1fr_auto] items-center gap-4 px-4 py-3.5 transition-colors hover:bg-canvas sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_120px_100px_40px] sm:px-5">
+    <li className="group relative grid grid-cols-[1fr_auto] items-center gap-4 px-4 py-3.5 transition-colors first:rounded-t-(--radius-panel) last:rounded-b-(--radius-panel) hover:bg-canvas sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_120px_100px_40px] sm:px-5">
       <Link href={`/app/d/${doc.id}`} className="min-w-0 after:absolute after:inset-0">
         <span className="flex items-center gap-2">
           <span className={cx("size-2 shrink-0 rounded-full", doc.kind === "quote" ? "bg-blueprint" : "bg-brass")} />
