@@ -1,0 +1,542 @@
+.root {
+  --ink: #18202f;
+  --muted: #5d6676;
+  --hair: #e3e6ec;
+  --tint: color-mix(in srgb, var(--accent) 7%, white);
+  --accepted: #1d8a58;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  color: var(--ink);
+  font-family: var(--doc-font);
+  font-size: 9.5pt;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.sheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 210mm;
+  min-height: 297mm;
+  padding: 14mm 16mm 10mm;
+  background: white;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  overflow: hidden;
+}
+
+.sheet p,
+.sheet h1,
+.sheet h2,
+.sheet dl,
+.sheet dd {
+  margin: 0;
+}
+
+.letterhead {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8mm;
+  align-items: start;
+  padding-bottom: 6mm;
+  border-bottom: 1.5pt solid var(--accent);
+}
+
+.identity {
+  display: flex;
+  gap: 4.5mm;
+  align-items: flex-start;
+}
+
+.logo {
+  width: auto;
+  max-width: 30mm;
+  height: 16mm;
+  object-fit: contain;
+}
+
+.company {
+  font-size: 17pt;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--accent);
+}
+
+.tagline {
+  max-width: 105mm;
+  margin-top: 1mm !important;
+  font-size: 8pt;
+  color: var(--muted);
+}
+
+.address {
+  max-width: 95mm;
+  margin-top: 1.5mm !important;
+  font-size: 8pt;
+  white-space: pre-line;
+}
+
+.contacts {
+  display: grid;
+  gap: 0.8mm;
+  font-size: 8pt;
+  text-align: right;
+}
+
+.contacts > div {
+  display: flex;
+  gap: 2.5mm;
+  justify-content: flex-end;
+}
+
+.contacts dt {
+  color: var(--muted);
+}
+
+.contacts dd {
+  font-weight: 500;
+}
+
+.titleBlock {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 8mm;
+  margin: 8mm 0 6mm;
+}
+
+.docTitle {
+  font-size: 24pt;
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--accent);
+}
+
+.meta {
+  display: grid;
+  grid-auto-flow: column;
+  gap: 7mm;
+}
+
+.meta dt,
+.label {
+  display: block;
+  margin-bottom: 0.6mm;
+  font-size: 7.5pt;
+  color: var(--muted);
+}
+
+.meta dd {
+  font-weight: 600;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 4.5mm;
+}
+
+.parties {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10mm;
+  padding: 4mm 5mm;
+  background: var(--tint);
+  border-radius: 1.5mm;
+}
+
+.partyName {
+  font-size: 10.5pt;
+  font-weight: 600;
+}
+
+.attn {
+  min-width: 48mm;
+}
+
+.pre {
+  white-space: pre-line;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.salutation {
+  margin-top: 1mm !important;
+}
+
+.subject {
+  font-weight: 600;
+}
+
+.subject span {
+  color: var(--accent);
+}
+
+.paragraph {
+  max-width: 165mm;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th {
+  padding: 2mm;
+  font-size: 7.5pt;
+  font-weight: 600;
+  text-align: left;
+  color: var(--muted);
+  border-bottom: 1pt solid var(--accent);
+}
+
+.table td {
+  padding: 2.4mm 2mm;
+  vertical-align: top;
+  border-bottom: 0.5pt solid var(--hair);
+}
+
+.table tr {
+  break-inside: avoid;
+}
+
+.num {
+  width: 7mm;
+  color: var(--muted);
+}
+
+.right {
+  text-align: right !important;
+  white-space: nowrap;
+}
+
+.itemName {
+  display: block;
+  font-weight: 600;
+}
+
+.itemSpec {
+  display: block;
+  margin-top: 0.5mm;
+  font-size: 8.5pt;
+  color: var(--muted);
+  white-space: pre-line;
+}
+
+.totalsRow {
+  display: grid;
+  grid-template-columns: 1fr 74mm;
+  gap: 8mm;
+  align-items: start;
+  break-inside: avoid;
+}
+
+.words {
+  padding-top: 2mm;
+  font-style: italic;
+}
+
+.words .label {
+  font-style: normal;
+}
+
+.totals {
+  display: grid;
+  gap: 1mm;
+}
+
+.totals > div {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.8mm 3mm;
+}
+
+.totals dt {
+  color: var(--muted);
+}
+
+.totals .grand {
+  margin-top: 1mm;
+  padding: 2.6mm 3mm;
+  font-size: 11.5pt;
+  font-weight: 700;
+  color: white;
+  background: var(--accent);
+  border-radius: 1.5mm;
+}
+
+.totals .grand dt {
+  color: inherit;
+  font-weight: 500;
+}
+
+.taxNote {
+  padding: 0 3mm;
+  font-size: 8pt;
+  text-align: right;
+  color: var(--muted);
+}
+
+.section {
+  break-inside: avoid;
+}
+
+.sectionTitle {
+  margin-bottom: 1.5mm !important;
+  font-size: 8pt;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.terms {
+  display: grid;
+  gap: 1.2mm;
+}
+
+.terms > div {
+  display: grid;
+  grid-template-columns: 34mm 1fr;
+  gap: 4mm;
+}
+
+.terms dt {
+  font-weight: 600;
+}
+
+.signoff {
+  align-self: flex-end;
+  min-width: 60mm;
+  margin-top: 2mm;
+  text-align: right;
+  break-inside: avoid;
+}
+
+.for {
+  font-weight: 600;
+}
+
+.signature {
+  display: block;
+  height: 16mm;
+  max-width: 50mm;
+  margin: 1mm 0 1mm auto;
+  object-fit: contain;
+}
+
+.signSpace {
+  height: 14mm;
+}
+
+.signatory {
+  font-weight: 600;
+}
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 6mm;
+  margin-top: auto;
+  padding-top: 6mm;
+  font-size: 7.5pt;
+  color: var(--muted);
+}
+
+.footerText {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1mm 5mm;
+  padding-top: 2mm;
+  border-top: 0.5pt solid var(--hair);
+  flex: 1;
+}
+
+.qr {
+  display: flex;
+  align-items: center;
+  gap: 2mm;
+}
+
+.qr img {
+  width: 15mm;
+  height: 15mm;
+}
+
+.stamp {
+  position: absolute;
+  top: 62mm;
+  right: 18mm;
+  display: grid;
+  justify-items: center;
+  padding: 2mm 5mm;
+  font-size: 8pt;
+  color: var(--accepted);
+  border: 1.6pt solid var(--accepted);
+  outline: 0.6pt solid var(--accepted);
+  outline-offset: 0.8mm;
+  border-radius: 1.5mm;
+  transform: rotate(-7deg);
+  opacity: 0.88;
+}
+
+.stamp strong {
+  font-size: 13pt;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.annexure {
+  break-before: page;
+}
+
+.annexureHead {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 3mm;
+  font-size: 8pt;
+  color: var(--muted);
+  border-bottom: 1pt solid var(--accent);
+}
+
+.annexureHead span:first-child {
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.annexureTitle {
+  margin: 7mm 0 4mm !important;
+  font-size: 15pt;
+  font-weight: 300;
+  color: var(--accent);
+}
+
+.classic .letterhead {
+  grid-template-columns: 1fr;
+  justify-items: center;
+  text-align: center;
+  border-bottom: 3pt double var(--accent);
+}
+
+.classic .identity {
+  flex-direction: column;
+  align-items: center;
+  gap: 2mm;
+}
+
+.classic .company {
+  font-size: 22pt;
+  letter-spacing: 0.01em;
+}
+
+.classic .tagline,
+.classic .address {
+  max-width: 160mm;
+}
+
+.classic .contacts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1mm 5mm;
+}
+
+.classic .titleBlock {
+  flex-direction: column-reverse;
+  align-items: stretch;
+  gap: 5mm;
+  margin-top: 4mm;
+}
+
+.classic .meta {
+  display: flex;
+  justify-content: space-between;
+}
+
+.classic .meta > div {
+  display: flex;
+  gap: 2mm;
+}
+
+.classic .meta dt {
+  margin: 0;
+  font-size: inherit;
+}
+
+.classic .docTitle {
+  font-size: 11pt;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.classic .parties {
+  padding: 0;
+  background: none;
+}
+
+.classic .totals .grand {
+  color: var(--ink);
+  background: none;
+  border-top: 2.5pt double var(--accent);
+  border-radius: 0;
+}
+
+.bold .letterhead {
+  margin: -14mm -16mm 0;
+  padding: 11mm 16mm 8mm;
+  color: white;
+  background: var(--accent);
+  border: 0;
+}
+
+.bold .company {
+  font-size: 19pt;
+  color: white;
+}
+
+.bold .tagline,
+.bold .contacts dt {
+  color: color-mix(in srgb, white 72%, transparent);
+}
+
+.bold .logo {
+  padding: 1.5mm;
+  background: white;
+  border-radius: 1.5mm;
+}
+
+.bold .titleBlock {
+  margin-top: 9mm;
+}
+
+.bold .docTitle {
+  font-size: 34pt;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+
+.bold .parties {
+  background: none;
+  border: 0.75pt solid var(--hair);
+  border-left: 3pt solid var(--accent);
+  border-radius: 0;
+}
+
+@media print {
+  .root {
+    gap: 0;
+  }
+
+  .sheet {
+    min-height: 296.5mm;
+  }
+}

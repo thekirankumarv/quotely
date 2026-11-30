@@ -1,26 +1,114 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --font-sans: var(--font-ui), ui-sans-serif, system-ui, sans-serif;
+  --font-doc: var(--font-plex), ui-sans-serif, sans-serif;
+  --font-serif: var(--font-newsreader), ui-serif, Georgia, serif;
+
+  --color-canvas: #f4f5f8;
+  --color-desk: #e7eaf0;
+  --color-panel: #ffffff;
+  --color-ink: #131b2e;
+  --color-ink-2: #4a5368;
+  --color-ink-3: #8790a3;
+  --color-line: #dce0e8;
+  --color-line-soft: #eceef3;
+  --color-blueprint: #2446d8;
+  --color-blueprint-deep: #1a33a6;
+  --color-blueprint-wash: #e9edfd;
+  --color-brass: #b8892b;
+  --color-brass-wash: #f7efdc;
+  --color-success: #1d8a58;
+  --color-success-wash: #e3f3ea;
+  --color-danger: #c2362b;
+  --color-danger-wash: #fbe9e7;
+
+  --radius-control: 9px;
+  --radius-panel: 14px;
+
+  --shadow-sheet: 0 1px 2px rgb(19 27 46 / 0.06), 0 12px 32px -8px rgb(19 27 46 / 0.18);
+  --shadow-pop: 0 1px 2px rgb(19 27 46 / 0.08), 0 18px 48px -12px rgb(19 27 46 / 0.28);
+
+  --animate-rise: rise 520ms cubic-bezier(0.2, 0.7, 0.1, 1) both;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
   }
 }
 
+html {
+  color: var(--color-ink);
+  background: var(--color-canvas);
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01", "cv11";
+}
+
+::selection {
+  background: var(--color-blueprint-wash);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-blueprint);
+  outline-offset: 2px;
+}
+
+.desk {
+  background-color: var(--color-desk);
+  background-image:
+    linear-gradient(rgb(36 70 216 / 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(36 70 216 / 0.045) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.sheet-shadow > div > section {
+  box-shadow: var(--shadow-sheet);
+}
+
+.toast {
+  font-family: var(--font-sans) !important;
+  border-radius: var(--radius-control) !important;
+}
+
+dialog::backdrop {
+  background: rgb(19 27 46 / 0.38);
+  backdrop-filter: blur(3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@page {
+  size: A4;
+  margin: 0;
+}
+
+@media print {
+  html,
+  body {
+    background: white !important;
+  }
+
+  .desk {
+    background: none !important;
+  }
+
+  .sheet-shadow {
+    zoom: 1 !important;
+  }
+
+  .sheet-shadow > div > section {
+    box-shadow: none;
+  }
 }

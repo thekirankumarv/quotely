@@ -1,69 +1,164 @@
-import Image from "next/image";
+import { BookOpenCheck, Building2, FileStack, History, IndianRupee, Link2 } from "lucide-react";
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { LiveDemo } from "@/components/landing/LiveDemo";
+import { Logo } from "@/components/Logo";
+
+const STEPS = [
+  {
+    title: "Set up your letterhead once",
+    body: "Logo, address, GSTIN, signature and bank details. Pick a layout and a colour. Every document uses it from then on.",
+  },
+  {
+    title: "Pick items instead of typing them",
+    body: "Type two letters and choose from your saved items. Make, rate, unit and HSN fill in. Totals, GST and amount in words follow.",
+  },
+  {
+    title: "Send a link or a PDF",
+    body: "Your client opens a clean page on any phone, downloads the PDF and accepts the quotation with their name.",
+  },
+];
+
+const FEATURES: { icon: ReactNode; title: string; body: string }[] = [
+  {
+    icon: <FileStack size={20} />,
+    title: "Bill of materials on its own page",
+    body: "List every component with make and quantity, without prices, as an annexure to the same quotation.",
+  },
+  {
+    icon: <History size={20} />,
+    title: "Revisions instead of re-sending",
+    body: "Change a sent quotation and it becomes revision 2. The old copy is kept, the link shows the latest.",
+  },
+  {
+    icon: <Link2 size={20} />,
+    title: "Know when it was opened",
+    body: "See how many times your client viewed the link, and when they accepted it.",
+  },
+  {
+    icon: <IndianRupee size={20} />,
+    title: "Indian GST done right",
+    body: "CGST and SGST or IGST, lakh and crore grouping, amount in words, financial-year numbering like QT/112/2026-27.",
+  },
+  {
+    icon: <BookOpenCheck size={20} />,
+    title: "Your wording, saved",
+    body: "Salutation, opening line, payment terms, delivery and transport. Tick to add, edit when needed.",
+  },
+  {
+    icon: <Building2 size={20} />,
+    title: "More than one company",
+    body: "Run separate letterheads, numbering and clients for each business from one login.",
+  },
+];
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
+    <div className="overflow-x-clip">
+      <header className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 sm:px-8">
+        <Logo />
+        <nav className="flex items-center gap-2 text-sm">
+          <Link href="/login" className="rounded-lg px-3 py-2 font-medium text-ink-2 hover:text-ink">
+            Sign in
+          </Link>
+          <Link
+            href="/login"
+            className="rounded-(--radius-control) bg-ink px-4 py-2 font-medium text-white hover:bg-ink/90"
+          >
+            Start free
+          </Link>
+        </nav>
+      </header>
+
+      <section className="mx-auto grid max-w-7xl items-start gap-12 px-5 pt-10 pb-20 sm:px-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:pt-16">
+        <div className="animate-rise lg:sticky lg:top-24">
+          <h1 className="text-[44px] leading-[1.02] font-semibold tracking-[-0.035em] text-balance sm:text-[60px]">
+            Quotations that look as good as your work.
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+          <p className="mt-6 max-w-lg text-lg leading-relaxed text-ink-2">
+            Quotely turns your letterhead, item list and usual terms into polished quotations and GST invoices. Download
+            a PDF or send a link your client can accept from their phone.
+          </p>
+          <div className="mt-9 flex flex-wrap items-center gap-3">
+            <Link
+              href="/login"
+              className="inline-flex h-12 items-center rounded-(--radius-control) bg-blueprint px-6 font-medium text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.18)] hover:bg-blueprint-deep"
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+              Make your first quotation
+            </Link>
+            <span className="text-sm text-ink-3">Free. No card needed.</span>
+          </div>
+          <p className="mt-12 max-w-md border-l-2 border-brass pl-4 text-sm leading-relaxed text-ink-2">
+            Try it on the right. Switch the layout and colour, and the quotation redraws exactly as it will print.
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+        <div className="desk -mx-5 rounded-none p-3 sm:mx-0 sm:rounded-3xl sm:p-6">
+          <LiveDemo />
         </div>
-      </main>
+      </section>
+
+      <section className="border-y border-line bg-panel">
+        <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8">
+          <h2 className="max-w-2xl text-3xl font-semibold tracking-[-0.025em] sm:text-4xl">
+            From a blank Word file to a sent link in a minute
+          </h2>
+          <ol className="mt-12 grid gap-10 md:grid-cols-3">
+            {STEPS.map((s, i) => (
+              <li key={s.title} className="relative">
+                <span className="grid size-9 place-items-center rounded-full border border-line font-semibold text-blueprint tabular-nums">
+                  {i + 1}
+                </span>
+                <h3 className="mt-5 text-lg font-semibold">{s.title}</h3>
+                <p className="mt-2 leading-relaxed text-ink-2">{s.body}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8">
+        <h2 className="max-w-2xl text-3xl font-semibold tracking-[-0.025em] sm:text-4xl">
+          Built around how quotations are really sent
+        </h2>
+        <div className="mt-12 grid gap-x-12 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+          {FEATURES.map((f) => (
+            <div key={f.title} className="grid grid-cols-[36px_1fr] gap-4">
+              <span className="grid size-9 place-items-center rounded-lg bg-blueprint-wash text-blueprint">
+                {f.icon}
+              </span>
+              <div>
+                <h3 className="font-semibold">{f.title}</h3>
+                <p className="mt-1.5 text-[15px] leading-relaxed text-ink-2">{f.body}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="px-5 pb-20 sm:px-8">
+        <div className="mx-auto grid max-w-7xl items-center gap-8 rounded-3xl bg-ink px-8 py-14 text-white sm:px-14 md:grid-cols-[1fr_auto]">
+          <div>
+            <h2 className="text-3xl font-semibold tracking-[-0.025em] sm:text-4xl">Free while in early access</h2>
+            <p className="mt-3 max-w-xl text-white/70">
+              Every feature, unlimited quotations and invoices. Paid plans for teams come later, and your documents stay
+              yours.
+            </p>
+          </div>
+          <Link
+            href="/login"
+            className="inline-flex h-12 items-center justify-self-start rounded-(--radius-control) bg-white px-6 font-medium text-ink hover:bg-white/90"
+          >
+            Create your letterhead
+          </Link>
+        </div>
+      </section>
+
+      <footer className="border-t border-line">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-8 text-sm text-ink-3 sm:px-8">
+          <Logo />
+          <p>Quotations and invoices for businesses that build things.</p>
+        </div>
+      </footer>
     </div>
   );
 }
