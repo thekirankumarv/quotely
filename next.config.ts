@@ -4,6 +4,9 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  async redirects() {
+    return [{ source: "/admin", destination: "/app/admin", permanent: false }];
+  },
   async headers() {
     return [
       {
