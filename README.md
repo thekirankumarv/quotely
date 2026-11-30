@@ -123,6 +123,8 @@ cp .env.example .env.local
 3. Under **Authentication → URL Configuration**, set the Site URL to your app's address and add `<your-url>/auth/callback` as a redirect URL.
 4. Optional: enable **Google** under **Authentication → Providers** with an OAuth client whose redirect URI is `https://<project-ref>.supabase.co/auth/v1/callback`.
 
+5. Optional: paste the branded emails from [`supabase/email-templates`](supabase/email-templates) into **Authentication → Emails → Templates** (Confirm sign up and Reset password).
+
 ### 4. Run
 
 ```bash
