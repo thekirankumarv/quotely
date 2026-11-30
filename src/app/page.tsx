@@ -2,6 +2,7 @@ import { BookOpenCheck, Building2, FileStack, History, IndianRupee, Link2 } from
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { LiveDemo } from "@/components/landing/LiveDemo";
+import { SiteFooter } from "@/components/LegalPage";
 import { Logo } from "@/components/Logo";
 
 const STEPS = [
@@ -153,12 +154,7 @@ export default function Home() {
         </div>
       </section>
 
-      <footer className="border-t border-line">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-8 text-sm text-ink-3 sm:px-8">
-          <Logo />
-          <p>Quotations and invoices for businesses that build things.</p>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

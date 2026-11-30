@@ -119,6 +119,18 @@ export default function LoginPage() {
             </Button>
           </form>
 
+          <p className="mt-4 text-xs leading-relaxed text-ink-3">
+            By continuing you agree to the{" "}
+            <Link href="/terms" className="underline underline-offset-2 hover:text-ink">
+              Terms
+            </Link>{" "}
+            and{" "}
+            <Link href="/privacy" className="underline underline-offset-2 hover:text-ink">
+              Privacy Policy
+            </Link>
+            .
+          </p>
+
           {notice && (
             <p className="mt-4 rounded-(--radius-control) bg-blueprint-wash p-3 text-sm text-blueprint">{notice}</p>
           )}
