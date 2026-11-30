@@ -1,4 +1,14 @@
-import { BookOpenCheck, Building2, FileStack, History, IndianRupee, Link2 } from "lucide-react";
+import {
+  BookOpenCheck,
+  Building2,
+  FileStack,
+  History,
+  IndianRupee,
+  LayoutList,
+  Link2,
+  Receipt,
+  Users,
+} from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { LiveDemo } from "@/components/landing/LiveDemo";
@@ -21,6 +31,21 @@ const STEPS = [
 ];
 
 const FEATURES: { icon: ReactNode; title: string; body: string }[] = [
+  {
+    icon: <Receipt size={20} />,
+    title: "Quotation to invoice in one click",
+    body: "When the order comes in, turn the accepted quotation into a GST tax invoice. Client, items and rates carry over.",
+  },
+  {
+    icon: <Users size={20} />,
+    title: "Saved clients and items",
+    body: "Keep your customers and your price list. Pick them while writing, or save new ones straight from a quotation.",
+  },
+  {
+    icon: <LayoutList size={20} />,
+    title: "Everything in one list",
+    body: "Search every quotation and invoice, see what is still open and what is unpaid, duplicate an old one to start a new one.",
+  },
   {
     icon: <FileStack size={20} />,
     title: "Bill of materials on its own page",
@@ -74,7 +99,7 @@ export default function Home() {
       <section className="mx-auto grid max-w-7xl items-start gap-12 px-5 pt-10 pb-20 sm:px-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:pt-16">
         <div className="min-w-0 animate-rise lg:sticky lg:top-24">
           <h1 className="text-[44px] leading-[1.02] font-semibold tracking-[-0.035em] text-balance sm:text-[60px]">
-            Quotations that look as good as your work.
+            Quotations and invoices that look as good as your work.
           </h1>
           <p className="mt-6 max-w-lg text-lg leading-relaxed text-ink-2">
             Quotely turns your letterhead, item list and usual terms into polished quotations and GST invoices. Download
@@ -119,7 +144,7 @@ export default function Home() {
 
       <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8">
         <h2 className="max-w-2xl text-3xl font-semibold tracking-[-0.025em] sm:text-4xl">
-          Built around how quotations are really sent
+          Built around how quotations and invoices are really sent
         </h2>
         <div className="mt-12 grid gap-x-12 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
           {FEATURES.map((f) => (
@@ -139,10 +164,10 @@ export default function Home() {
       <section className="px-5 pb-20 sm:px-8">
         <div className="mx-auto grid max-w-7xl items-center gap-8 rounded-3xl bg-ink px-8 py-14 text-white sm:px-14 md:grid-cols-[1fr_auto]">
           <div>
-            <h2 className="text-3xl font-semibold tracking-[-0.025em] sm:text-4xl">Free while in early access</h2>
+            <h2 className="text-3xl font-semibold tracking-[-0.025em] sm:text-4xl">Try it free</h2>
             <p className="mt-3 max-w-xl text-white/70">
-              Every feature, unlimited quotations and invoices. Paid plans for teams come later, and your documents stay
-              yours.
+              Sign up and build your first documents on a trial. Ask for full access to download PDFs and send links.
+              Your documents stay yours.
             </p>
           </div>
           <Link

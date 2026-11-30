@@ -29,7 +29,7 @@ export default async function Image() {
           Quotely
         </div>
         <div style={{ display: "flex", fontSize: 68, fontWeight: 700, lineHeight: 1.05, letterSpacing: -2 }}>
-          Quotations that look as good as your work.
+          Quotations and invoices that look as good as your work.
         </div>
         <div style={{ display: "flex", fontSize: 28, color: "#4a5368" }}>
           Quotations and GST invoices, shared as a link or a PDF.
