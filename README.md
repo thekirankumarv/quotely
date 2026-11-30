@@ -12,7 +12,7 @@ Set up your letterhead once, pick items from your own catalogue, and send a prin
 ![React](https://img.shields.io/badge/React-19-2446D8?logo=react&logoColor=white)
 ![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20Auth-1D8A58?logo=supabase&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind-v4-0F766E?logo=tailwindcss&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-97%20passing-1D8A58)
+![Tests](https://img.shields.io/badge/tests-95%20passing-1D8A58)
 
 **[getquotely.vercel.app](https://getquotely.vercel.app)**
 
@@ -30,6 +30,12 @@ Most small manufacturers and service firms still write quotations in Word: copy 
 - **Items, not typing.** Type two letters and pick from your saved items. Make, rate, unit and HSN fill in; totals, GST and the amount in words follow.
 - **Revisions, not re-sends.** Change a sent quotation and it becomes revision 2. The old copy is kept, and the share link always shows the latest.
 - **A link your client can act on.** They open a clean page on any phone, download the PDF and accept with their name. You see when it was opened.
+
+## Free and Premium
+
+Anyone can sign up and make unlimited quotations and invoices, with PDF download and no watermark. The free plan stores nothing: the letterhead, client and items are typed each time. Premium keeps all of it, adds numbering, revisions, share links and the documents list, and is switched on by an admin, either by invitation or from a request sent inside the app.
+
+![Free and Premium plans](docs/screenshots/plans.png)
 
 ## Three layouts, one source of truth
 
