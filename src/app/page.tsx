@@ -71,7 +71,7 @@ export default function Home() {
       </header>
 
       <section className="mx-auto grid max-w-7xl items-start gap-12 px-5 pt-10 pb-20 sm:px-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:pt-16">
-        <div className="animate-rise lg:sticky lg:top-24">
+        <div className="min-w-0 animate-rise lg:sticky lg:top-24">
           <h1 className="text-[44px] leading-[1.02] font-semibold tracking-[-0.035em] text-balance sm:text-[60px]">
             Quotations that look as good as your work.
           </h1>
@@ -92,7 +92,7 @@ export default function Home() {
             Try it on the right. Switch the layout and colour, and the quotation redraws exactly as it will print.
           </p>
         </div>
-        <div className="desk -mx-5 rounded-none p-3 sm:mx-0 sm:rounded-3xl sm:p-6">
+        <div className="desk -mx-5 min-w-0 rounded-none p-3 sm:mx-0 sm:rounded-3xl sm:p-6">
           <LiveDemo />
         </div>
       </section>
