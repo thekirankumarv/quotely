@@ -48,3 +48,25 @@ describe("LoginPage password reset", () => {
     expect(auth.signUp).not.toHaveBeenCalled();
   });
 });
+
+describe("LoginPage sign in", () => {
+  it("signs in once and keeps the button disabled while the app opens", async () => {
+    const assign = vi.fn();
+    vi.stubGlobal("location", { ...window.location, assign });
+    auth.signInWithPassword.mockResolvedValue({ data: { session: {} }, error: null });
+
+    render(<LoginPage />);
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "owner@example.com" } });
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "longenough1" } });
+    const button = screen.getByRole("button", { name: "Sign in" });
+    await act(async () => {
+      fireEvent.click(button);
+      fireEvent.click(button);
+    });
+
+    expect(auth.signInWithPassword).toHaveBeenCalledTimes(1);
+    expect(assign).toHaveBeenCalledWith("/app");
+    expect(screen.getByRole("button", { name: "Please wait…" })).toBeDisabled();
+    vi.unstubAllGlobals();
+  });
+});

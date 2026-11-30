@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Document } from "@/components/doc/Document";
 import { Logo } from "@/components/Logo";
-import { Button, Field, Input } from "@/components/ui";
+import { Button, Field, Input, PasswordInput } from "@/components/ui";
 import { DISPOSABLE_MESSAGE, isDisposableEmail } from "@/lib/access";
 import { friendlyError } from "@/lib/errors";
 import { safeNext } from "@/lib/safe-next";
@@ -24,7 +24,12 @@ export default function LoginPage() {
   const [mode, setMode] = useState<Mode>("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusyState] = useState(false);
+  const busyRef = useRef(false);
+  const setBusy = (value: boolean) => {
+    busyRef.current = value;
+    setBusyState(value);
+  };
   const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
@@ -48,6 +53,7 @@ export default function LoginPage() {
   }
 
   async function submit() {
+    if (busyRef.current) return;
     setNotice(null);
     if (mode === "signup" && isDisposableEmail(email)) return toast.error(DISPOSABLE_MESSAGE);
     setBusy(true);
@@ -68,9 +74,9 @@ export default function LoginPage() {
             password,
             options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
           });
+    if (data.session) return window.location.assign(nextPath());
     setBusy(false);
     if (error) return toast.error(friendlyError(error));
-    if (data.session) return window.location.assign(nextPath());
     setNotice(`We sent a confirmation link to ${email}. Open it to finish signing up.`);
   }
 
@@ -120,9 +126,8 @@ export default function LoginPage() {
             {mode !== "reset" && (
               <Field label="Password" hint={mode === "signup" ? "At least 8 characters." : undefined}>
                 {(id) => (
-                  <Input
+                  <PasswordInput
                     id={id}
-                    type="password"
                     required
                     minLength={mode === "signup" ? 8 : undefined}
                     autoComplete={mode === "signin" ? "current-password" : "new-password"}

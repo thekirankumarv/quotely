@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { Switch, useConfirm } from "./ui";
+import { PasswordInput, Switch, useConfirm } from "./ui";
 
 function Harness({ onResult }: { onResult: (ok: boolean) => void }) {
   const [confirm, dialog] = useConfirm();
@@ -44,5 +44,19 @@ describe("Switch", () => {
     render(<Switch label="Include bill of materials" hideLabel checked={false} onChange={() => {}} />);
     expect(screen.getByRole("switch", { name: "Include bill of materials" })).toBeInTheDocument();
     expect(screen.queryByText("Include bill of materials")).not.toBeInTheDocument();
+  });
+});
+
+describe("PasswordInput", () => {
+  it("shows and hides what was typed", () => {
+    render(<PasswordInput aria-label="Password" defaultValue="secret" />);
+    const input = screen.getByLabelText("Password");
+    expect(input).toHaveAttribute("type", "password");
+
+    fireEvent.click(screen.getByRole("button", { name: "Show password" }));
+    expect(input).toHaveAttribute("type", "text");
+
+    fireEvent.click(screen.getByRole("button", { name: "Hide password" }));
+    expect(input).toHaveAttribute("type", "password");
   });
 });

@@ -4,7 +4,7 @@ import { KeyRound } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Button, Field, Input, PageHeader } from "@/components/ui";
+import { Button, Field, PageHeader, PasswordInput } from "@/components/ui";
 import { supabase } from "@/lib/supabase/client";
 
 export default function PasswordPage() {
@@ -35,9 +35,8 @@ export default function PasswordPage() {
       >
         <Field label="New password">
           {(id) => (
-            <Input
+            <PasswordInput
               id={id}
-              type="password"
               required
               minLength={8}
               autoComplete="new-password"
@@ -48,9 +47,8 @@ export default function PasswordPage() {
         </Field>
         <Field label="Confirm password" hint={mismatch ? "Passwords don’t match." : undefined}>
           {(id) => (
-            <Input
+            <PasswordInput
               id={id}
-              type="password"
               required
               minLength={8}
               autoComplete="new-password"
