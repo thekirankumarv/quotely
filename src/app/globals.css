@@ -106,6 +106,7 @@ dialog::backdrop {
 
   .sheet-shadow {
     zoom: 1 !important;
+    visibility: visible !important;
   }
 
   .sheet-shadow > div > section {
