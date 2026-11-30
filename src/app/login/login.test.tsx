@@ -38,4 +38,13 @@ describe("LoginPage password reset", () => {
     fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
     expect(screen.getByRole("heading", { name: "Welcome back" })).toBeInTheDocument();
   });
+
+  it("refuses temporary email providers before calling the server", async () => {
+    render(<LoginPage />);
+    fireEvent.click(screen.getByRole("button", { name: "Create an account" }));
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "x@mailinator.com" } });
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "longenough1" } });
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Create account" })));
+    expect(auth.signUp).not.toHaveBeenCalled();
+  });
 });

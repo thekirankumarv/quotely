@@ -6,6 +6,8 @@ import { toast } from "sonner";
 import { Document } from "@/components/doc/Document";
 import { Logo } from "@/components/Logo";
 import { Button, Field, Input } from "@/components/ui";
+import { DISPOSABLE_MESSAGE, isDisposableEmail } from "@/lib/access";
+import { friendlyError } from "@/lib/errors";
 import { safeNext } from "@/lib/safe-next";
 import { sampleBrand, sampleData } from "@/lib/sample";
 import { supabase } from "@/lib/supabase/client";
@@ -26,7 +28,8 @@ export default function LoginPage() {
   const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).has("error")) toast.error("Sign-in didn’t complete. Try again.");
+    if (new URLSearchParams(window.location.search).has("error"))
+      toast.error("Sign-in didn’t complete. If you used a temporary email address, sign up with your real one.");
   }, []);
 
   const nextPath = () => safeNext(new URLSearchParams(window.location.search).get("next"));
@@ -45,8 +48,9 @@ export default function LoginPage() {
   }
 
   async function submit() {
-    setBusy(true);
     setNotice(null);
+    if (mode === "signup" && isDisposableEmail(email)) return toast.error(DISPOSABLE_MESSAGE);
+    setBusy(true);
     const auth = supabase().auth;
     if (mode === "reset") {
       const { error } = await auth.resetPasswordForEmail(email, {
@@ -65,7 +69,7 @@ export default function LoginPage() {
             options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
           });
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) return toast.error(friendlyError(error));
     if (data.session) return window.location.assign(nextPath());
     setNotice(`We sent a confirmation link to ${email}. Open it to finish signing up.`);
   }

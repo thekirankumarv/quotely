@@ -10,6 +10,7 @@ import {
   Package,
   Plus,
   Settings,
+  ShieldCheck,
   Users,
 } from "lucide-react";
 import Link from "next/link";
@@ -17,6 +18,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { supabase } from "@/lib/supabase/client";
 import { Logo } from "./Logo";
+import { ACCESS_REQUEST_HREF } from "./TrialLock";
 import { cx } from "./ui";
 import { useWorkspace } from "./workspace";
 
@@ -30,6 +32,8 @@ const NAV = [
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const { profile, trialLeft } = useWorkspace();
+  const nav = profile.role === "admin" ? [...NAV, { href: "/app/admin", label: "Admin", icon: ShieldCheck }] : NAV;
 
   if (pathname.startsWith("/app/d/")) return <>{children}</>;
 
@@ -56,7 +60,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Logo />
         </div>
         <nav className="grid gap-0.5" onClick={() => setOpen(false)}>
-          {NAV.map(({ href, label, icon: Icon }) => {
+          {nav.map(({ href, label, icon: Icon }) => {
             const active = href === "/app" ? pathname === "/app" : pathname.startsWith(href);
             return (
               <Link
@@ -79,6 +83,18 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </aside>
       <main className="min-w-0 px-4 py-8 sm:px-8 lg:px-12 lg:py-10">
+        {profile.status === "trial" && (
+          <div className="mx-auto mb-6 flex max-w-6xl flex-wrap items-center justify-between gap-3 rounded-(--radius-panel) border border-brass/30 bg-brass-wash px-4 py-3 text-sm">
+            <p className="text-ink-2">
+              <span className="font-semibold text-ink">Trial account.</span>{" "}
+              {trialLeft === 0 ? "You’ve used all trial documents." : `${trialLeft ?? 0} of your trial documents left.`}{" "}
+              PDFs and share links unlock with full access.
+            </p>
+            <a href={ACCESS_REQUEST_HREF} className="font-medium text-blueprint hover:underline">
+              Ask for full access
+            </a>
+          </div>
+        )}
         <div className="mx-auto max-w-6xl">{children}</div>
       </main>
     </div>

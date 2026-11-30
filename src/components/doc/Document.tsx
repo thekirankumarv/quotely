@@ -13,6 +13,7 @@ export type DocumentProps = {
   acceptedName?: string | null;
   acceptedAt?: string | null;
   qr?: string;
+  watermark?: string;
 };
 
 const FONT_VARS: Record<Brand["font"], string> = {
@@ -31,14 +32,15 @@ export function Document(props: DocumentProps) {
 
   return (
     <div className={`${styles.root} ${styles[brand.layout] ?? styles.studio}`} style={style}>
-      <section className={styles.sheet} aria-label={`${docTitle(props.kind)} ${props.number}`}>
+      <section className={styles.sheet} data-sheet aria-label={`${docTitle(props.kind)} ${props.number}`}>
         <Letterhead brand={brand} />
         <TitleBlock {...props} />
         <Body {...props} />
         <Footer brand={brand} qr={props.qr} />
+        {props.watermark && <Watermark text={props.watermark} />}
       </section>
       {data.annexure.enabled && annexureLines.length > 0 && (
-        <section className={`${styles.sheet} ${styles.annexure}`} aria-label={data.annexure.title}>
+        <section className={`${styles.sheet} ${styles.annexure}`} data-sheet aria-label={data.annexure.title}>
           <div className={styles.annexureHead}>
             <span>{brand.name || "Your company"}</span>
             <span>Annexure to {props.number}</span>
@@ -46,8 +48,19 @@ export function Document(props: DocumentProps) {
           <h2 className={styles.annexureTitle}>{data.annexure.title || "Annexure"}</h2>
           <MaterialTable lines={annexureLines} />
           <Footer brand={brand} qr={props.qr} />
+          {props.watermark && <Watermark text={props.watermark} />}
         </section>
       )}
+    </div>
+  );
+}
+
+function Watermark({ text }: { text: string }) {
+  return (
+    <div className={styles.watermark} aria-hidden="true" data-watermark>
+      {Array.from({ length: 6 }, (_, i) => (
+        <span key={i}>{text}</span>
+      ))}
     </div>
   );
 }

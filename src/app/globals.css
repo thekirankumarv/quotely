@@ -112,4 +112,12 @@ dialog::backdrop {
   .sheet-shadow > div > section {
     box-shadow: none;
   }
+
+  .trial-lock > :not(.print-lock-notice) {
+    display: none !important;
+  }
+
+  .trial-lock .print-lock-notice {
+    display: block !important;
+  }
 }

@@ -11,13 +11,14 @@ import { Button, Empty, Input, PageHeader, Segmented, cx, useConfirm } from "@/c
 import { useWorkspace } from "@/components/workspace";
 import { createDocument, deleteDocument, listDocuments } from "@/lib/data";
 import { computeTotals, formatMoney } from "@/lib/money";
+import { friendlyError } from "@/lib/errors";
 import { matchesQuery, summarize } from "@/lib/summary";
 import type { DocSummary, DocKind } from "@/lib/types";
 
 type Filter = "all" | DocKind;
 
 export default function DocumentsPage() {
-  const { workspace } = useWorkspace();
+  const { workspace, refreshTrialLeft } = useWorkspace();
   const router = useRouter();
   const [loaded, setLoaded] = useState<{ workspaceId: string; rows: DocSummary[] } | null>(null);
   const [filter, setFilter] = useState<Filter>("all");
@@ -49,9 +50,10 @@ export default function DocumentsPage() {
     setCreating(kind);
     try {
       const doc = await createDocument(workspace, kind, from);
+      refreshTrialLeft();
       router.push(`/app/d/${doc.id}`);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Could not create the document.");
+      toast.error(friendlyError(e, "Could not create the document."));
       setCreating(null);
     }
   }
@@ -66,6 +68,7 @@ export default function DocumentsPage() {
     if (!ok) return;
     try {
       await deleteDocument(doc.id);
+      refreshTrialLeft();
       setDocs((rows) => rows.filter((r) => r.id !== doc.id));
       toast.success(`Deleted ${doc.number}`);
     } catch (e) {

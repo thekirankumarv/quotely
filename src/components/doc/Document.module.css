@@ -397,6 +397,29 @@
   text-transform: uppercase;
 }
 
+.watermark {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  align-items: center;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.watermark span {
+  font-family: var(--font-ui), sans-serif;
+  font-size: 30pt;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  color: rgb(194 54 43 / 0.13);
+  transform: rotate(-28deg);
+}
+
 .annexure {
   break-before: page;
 }

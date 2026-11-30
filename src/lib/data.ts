@@ -1,5 +1,7 @@
 import { nanoid } from "nanoid";
 import { docDataFrom, newDocData } from "./defaults";
+import type { Profile } from "./access";
+import { imageToWebp } from "./image";
 import { formatDocNumber } from "./numbering";
 import { supabase } from "./supabase/client";
 import type {
@@ -17,6 +19,26 @@ import type {
 function must<T>({ data, error }: { data: T | null; error: { message: string } | null }): T {
   if (error) throw new Error(error.message);
   return data as T;
+}
+
+export async function uploadBrandImage(file: File, kind: "logo" | "signature") {
+  const blob = await imageToWebp(file);
+  const { data: auth } = await supabase().auth.getUser();
+  if (!auth.user) throw new Error("Sign in again to upload images.");
+  const path = `${auth.user.id}/${kind}-${crypto.randomUUID()}.webp`;
+  const { error } = await supabase()
+    .storage.from("brand")
+    .upload(path, blob, { contentType: "image/webp", cacheControl: "31536000", upsert: false });
+  if (error) throw new Error(error.message);
+  return supabase().storage.from("brand").getPublicUrl(path).data.publicUrl;
+}
+
+export async function getMyProfile(userId: string) {
+  return must<Profile>(await supabase().from("profiles").select("*").eq("user_id", userId).single());
+}
+
+export async function getTrialDocumentsLeft() {
+  return must<number | null>(await supabase().rpc("trial_documents_left"));
 }
 
 export async function listWorkspaces() {

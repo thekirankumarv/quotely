@@ -1,5 +1,6 @@
 "use client";
 
+import { AccessScreen } from "@/components/AccessScreen";
 import { AppShell } from "@/components/AppShell";
 import { LogoMark } from "@/components/Logo";
 import { Onboarding } from "@/components/Onboarding";
@@ -16,6 +17,7 @@ export default function AppLayout({ children }: LayoutProps<"/app">) {
         </div>
       }
       onboarding={(props) => <Onboarding {...props} />}
+      restricted={(props) => <AccessScreen {...props} />}
     >
       <AppShell>{children}</AppShell>
     </WorkspaceProvider>

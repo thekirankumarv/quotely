@@ -15,8 +15,17 @@ export function isValidSlug(slug: string) {
 
 export async function getSharedDoc(slug: string): Promise<SharedDoc | null> {
   if (!isValidSlug(slug)) return null;
-  const { data } = await adminClient().from("documents").select(COLUMNS).eq("share_slug", slug).maybeSingle();
-  return (data as SharedDoc | null) ?? null;
+  const db = adminClient();
+  const { data } = await db
+    .from("documents")
+    .select(`${COLUMNS}, workspaces!inner(owner_id)`)
+    .eq("share_slug", slug)
+    .maybeSingle();
+  if (!data) return null;
+  const { workspaces, ...doc } = data;
+  const ownerId = (Array.isArray(workspaces) ? workspaces[0] : workspaces)?.owner_id;
+  const { data: owner } = await db.from("profiles").select("status").eq("user_id", ownerId).maybeSingle();
+  return owner?.status === "approved" ? (doc as SharedDoc) : null;
 }
 
 export async function recordView(slug: string) {
@@ -26,6 +35,7 @@ export async function recordView(slug: string) {
 export async function acceptSharedQuote(slug: string, name: string) {
   const cleanName = name.trim().slice(0, 80);
   if (!isValidSlug(slug) || cleanName.length < 2) return false;
+  if (!(await getSharedDoc(slug))) return false;
   const { data } = await adminClient()
     .from("documents")
     .update({ status: "accepted", accepted_at: new Date().toISOString(), accepted_name: cleanName })

@@ -3,7 +3,8 @@
 import type { User } from "@supabase/supabase-js";
 import { useRouter } from "next/navigation";
 import { createContext, use, useCallback, useEffect, useState, type ReactNode } from "react";
-import { listWorkspaces } from "@/lib/data";
+import { permissions, type Profile } from "@/lib/access";
+import { getMyProfile, getTrialDocumentsLeft, listWorkspaces } from "@/lib/data";
 import { supabase } from "@/lib/supabase/client";
 import type { Workspace } from "@/lib/types";
 
@@ -11,6 +12,10 @@ const STORAGE_KEY = "quotely:workspace";
 
 type WorkspaceState = {
   user: User;
+  profile: Profile;
+  can: ReturnType<typeof permissions>;
+  trialLeft: number | null;
+  refreshTrialLeft: () => void;
   workspaces: Workspace[];
   workspace: Workspace;
   select: (id: string) => void;
@@ -44,12 +49,16 @@ export function WorkspaceProvider({
   children,
   loading,
   onboarding,
+  restricted,
 }: {
   children: ReactNode;
   loading: ReactNode;
   onboarding: (props: { user: User; onCreated: (w: Workspace) => void }) => ReactNode;
+  restricted: (props: { profile: Profile }) => ReactNode;
 }) {
   const [user, setUser] = useState<User | null>(null);
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [trialLeft, setTrialLeft] = useState<number | null>(null);
   const [workspaces, setWorkspaces] = useState<Workspace[] | null>(null);
   const [currentId, setCurrentId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -64,8 +73,13 @@ export function WorkspaceProvider({
           router.replace("/login");
           return;
         }
-        const rows = await listWorkspaces();
+        const me = await getMyProfile(data.user.id);
+        const [rows, left] = permissions(me.status).useApp
+          ? await Promise.all([listWorkspaces(), getTrialDocumentsLeft()])
+          : [[], null];
         if (!active) return;
+        setProfile(me);
+        setTrialLeft(left);
         setUser(data.user);
         setWorkspaces(rows);
         const stored = readStoredId();
@@ -78,6 +92,12 @@ export function WorkspaceProvider({
       active = false;
     };
   }, [router]);
+
+  const refreshTrialLeft = useCallback(() => {
+    getTrialDocumentsLeft()
+      .then(setTrialLeft)
+      .catch(() => {});
+  }, []);
 
   const select = useCallback((id: string) => {
     storeId(id);
@@ -110,10 +130,23 @@ export function WorkspaceProvider({
     );
   }
 
-  if (!user || !workspaces) return loading;
+  if (!user || !workspaces || !profile) return loading;
+  if (!permissions(profile.status).useApp) return restricted({ profile });
 
   const workspace = workspaces.find((w) => w.id === currentId);
   if (!workspace) return onboarding({ user, onCreated: add });
 
-  return <WorkspaceContext value={{ user, workspaces, workspace, select, replace, add }}>{children}</WorkspaceContext>;
+  const value = {
+    user,
+    profile,
+    can: permissions(profile.status),
+    trialLeft,
+    refreshTrialLeft,
+    workspaces,
+    workspace,
+    select,
+    replace,
+    add,
+  };
+  return <WorkspaceContext value={value}>{children}</WorkspaceContext>;
 }

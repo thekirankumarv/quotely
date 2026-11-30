@@ -1,10 +1,11 @@
 "use client";
 
-import { ImagePlus, Trash2 } from "lucide-react";
-import { useRef } from "react";
+import { ImagePlus, Loader2, Trash2 } from "lucide-react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { ACCENTS } from "@/lib/defaults";
-import { imageToDataUrl } from "@/lib/image";
+import { uploadBrandImage } from "@/lib/data";
+import { friendlyError } from "@/lib/errors";
 import type { Brand, DocFont, Layout } from "@/lib/types";
 import { Field, Input, Segmented, Textarea, cx } from "./ui";
 
@@ -22,23 +23,29 @@ export const FONTS: { value: DocFont; label: string }[] = [
 
 export function ImagePicker({
   label,
+  kind,
   value,
   onChange,
   hint,
 }: {
   label: string;
+  kind: "logo" | "signature";
   value: string;
   onChange: (value: string) => void;
   hint: string;
 }) {
   const input = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
 
   async function pick(file: File | undefined) {
     if (!file) return;
+    setUploading(true);
     try {
-      onChange(await imageToDataUrl(file));
+      onChange(await uploadBrandImage(file, kind));
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Could not use that image.");
+      toast.error(friendlyError(e, "Could not use that image."));
+    } finally {
+      setUploading(false);
     }
   }
 
@@ -49,9 +56,16 @@ export function ImagePicker({
         <button
           type="button"
           onClick={() => input.current?.click()}
+          disabled={uploading}
           className="grid h-16 w-28 place-items-center overflow-hidden rounded-(--radius-control) border border-dashed border-line bg-canvas text-ink-3 transition-colors hover:border-blueprint hover:text-blueprint"
         >
-          {value ? <img src={value} alt="" className="max-h-14 max-w-24 object-contain" /> : <ImagePlus size={20} />}
+          {uploading ? (
+            <Loader2 size={20} className="animate-spin" />
+          ) : value ? (
+            <img src={value} alt="" className="max-h-14 max-w-24 object-contain" />
+          ) : (
+            <ImagePlus size={20} />
+          )}
           <span className="sr-only">Upload {label.toLowerCase()}</span>
         </button>
         <div className="grid gap-1">
@@ -141,6 +155,7 @@ export function BrandIdentityFields({ brand, set }: { brand: Brand; set: (patch:
       </Field>
       <ImagePicker
         label="Logo"
+        kind="logo"
         value={brand.logo}
         onChange={(logo) => set({ logo })}
         hint="PNG or SVG with a transparent background looks best."
@@ -202,6 +217,7 @@ export function BrandSignFields({ brand, set }: { brand: Brand; set: (patch: Par
       </div>
       <ImagePicker
         label="Signature or seal"
+        kind="signature"
         value={brand.signature}
         onChange={(signature) => set({ signature })}
         hint="Optional. Appears above the signatory name."
