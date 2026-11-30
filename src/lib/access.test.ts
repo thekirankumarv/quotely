@@ -11,7 +11,7 @@ describe("isDisposableEmail", () => {
 
   it("allows real providers and lookalikes", () => {
     expect(isDisposableEmail("owner@gmail.com")).toBe(false);
-    expect(isDisposableEmail("sales@hitechindustries.in")).toBe(false);
+    expect(isDisposableEmail("sales@acmepanels.in")).toBe(false);
     expect(isDisposableEmail("x@notmailinator.com")).toBe(false);
     expect(isDisposableEmail("no-at-sign")).toBe(false);
   });

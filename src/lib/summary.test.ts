@@ -28,13 +28,13 @@ describe("summarize", () => {
 });
 
 describe("matchesQuery", () => {
-  const d = doc("quote", "draft", 0, "HITE/4176/1/2024-25");
+  const d = doc("quote", "draft", 0, "ACME/1042/1/2024-25");
 
   it("matches number, client, contact and subject case-insensitively", () => {
-    expect(matchesQuery(d, "4176")).toBe(true);
+    expect(matchesQuery(d, "1042")).toBe(true);
     expect(matchesQuery(d, "apex")).toBe(true);
     expect(matchesQuery(d, "arvind")).toBe(true);
-    expect(matchesQuery(d, "EOT crane")).toBe(true);
+    expect(matchesQuery(d, "distribution panel")).toBe(true);
     expect(matchesQuery(d, "  ")).toBe(true);
     expect(matchesQuery(d, "boiler")).toBe(false);
   });

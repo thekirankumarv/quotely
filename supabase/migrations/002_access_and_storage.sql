@@ -22,7 +22,7 @@ create table public.app_settings (
 );
 
 insert into public.app_settings (admin_emails)
-values (array['dev.buildmode@gmail.com', 'thekirankumarv@gmail.com', 'thekirankumarv19@gmail.com']);
+values (array['admin@example.com']);
 
 create table public.profiles (
   user_id uuid primary key references auth.users on delete cascade,

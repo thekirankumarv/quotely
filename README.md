@@ -105,7 +105,7 @@ Browser ──► Next.js app (client components, Supabase browser client)
 ### 2. Install
 
 ```bash
-git clone https://github.com/thekirankumarv/quotely.git
+git clone <your-repository-url> quotely
 cd quotely
 npm install
 cp .env.example .env.local
@@ -194,4 +194,4 @@ supabase/migrations/         access control, storage, trial limits
 
 ## License
 
-Copyright © 2026 Kiran Kumar V. All rights reserved.
+Copyright © 2026 Quotely. All rights reserved.

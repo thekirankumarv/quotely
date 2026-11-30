@@ -53,7 +53,7 @@ export function LiveDemo() {
         <FitSheet max={0.86}>
           <Document
             kind="quote"
-            number="QT/4176/1/2026-27"
+            number="QT/1042/1/2026-27"
             data={{
               ...sampleData,
               pricing,

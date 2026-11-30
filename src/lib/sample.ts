@@ -31,14 +31,14 @@ export const sampleData: DocData = {
   validUntil: "2026-12-31",
   dueDate: "",
   client: {
-    name: "Apex Cranes Pvt. Ltd.",
+    name: "Apex Fabricators Pvt. Ltd.",
     attn: "Mr. Arvind Rao",
     address: "14 Industrial Suburb, Yeshwanthpur\nBengaluru 560022",
     gstin: "29AAACA1234B1Z2",
     email: "",
     phone: "",
   },
-  subject: "Electrical control panel for 25T EOT crane with VFD",
+  subject: "Supply of 400A distribution panel with VFD for workshop",
   letter: defaultLetter(),
   pricing: "itemized",
   lines: [

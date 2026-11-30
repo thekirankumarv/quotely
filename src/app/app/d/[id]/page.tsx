@@ -367,7 +367,7 @@ function Editor({
                         rows={2}
                         value={data.subject}
                         onChange={(e) => set({ subject: e.target.value })}
-                        placeholder="Your requirement of electrical control panel for 25T EOT crane"
+                        placeholder="Supply of 400A distribution panel for your workshop"
                       />
                     )}
                   </Field>

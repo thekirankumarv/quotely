@@ -13,7 +13,7 @@ describe("formatDocNumber", () => {
   const date = new Date(2025, 1, 1);
 
   it("fills every token", () => {
-    expect(formatDocNumber("HITE/{SEQ}/{REV}/{FY}", 4176, 1, date)).toBe("HITE/4176/1/2024-25");
+    expect(formatDocNumber("ACME/{SEQ}/{REV}/{FY}", 1042, 1, date)).toBe("ACME/1042/1/2024-25");
     expect(formatDocNumber("INV-{YYYY}{MM}-{SEQ}", 7, 0, date)).toBe("INV-202502-7");
   });
 

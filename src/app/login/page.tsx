@@ -192,7 +192,7 @@ export default function LoginPage() {
         >
           <Document
             kind="quote"
-            number="QT/4176/1/2026-27"
+            number="QT/1042/1/2026-27"
             data={{ ...sampleData, annexure: { ...sampleData.annexure, enabled: false } }}
             brand={sampleBrand}
             status="accepted"

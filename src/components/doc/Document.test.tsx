@@ -12,7 +12,7 @@ describe("Document", () => {
     const sheet = screen.getByRole("region", { name: "Quotation QT/12/2026-27" });
     expect(within(sheet).getAllByText("Meridian Controls").length).toBeGreaterThan(0);
     expect(within(sheet).getByText("QT/12/2026-27")).toBeInTheDocument();
-    expect(within(sheet).getByText("Apex Cranes Pvt. Ltd.")).toBeInTheDocument();
+    expect(within(sheet).getByText("Apex Fabricators Pvt. Ltd.")).toBeInTheDocument();
   });
 
   it("totals itemized lines with CGST and SGST", () => {
